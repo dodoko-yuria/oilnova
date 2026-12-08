@@ -1,0 +1,32 @@
+name: Bug report
+description: Something in the fork does not work as it should.
+labels: ["bug"]
+body:
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Before you post
+      options:
+        - label: This is a bug in this fork, not a feature request.
+          required: true
+        - label: I'm on the latest version from [this fork's releases](https://github.com/dodoko-yuria/oilnova/releases) and searched existing issues.
+          required: true
+  - type: input
+    id: version
+    attributes:
+      label: Oilnova version
+      description: Shown in Settings > About. Long-press it there to copy your version and device details.
+      placeholder: v0.2.8 (28)
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and how do we reproduce it?
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and Android version (optional)
+      placeholder: Samsung Galaxy S24, Android 17

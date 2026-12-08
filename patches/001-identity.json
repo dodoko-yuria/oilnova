@@ -68,5 +68,10 @@
     "path": "app/src/main/res/values-uk/strings.xml",
     "old": "    <string name=\"settings_launcher_label\">Налаштування Kilonova</string>",
     "new": "    <string name=\"settings_launcher_label\">Налаштування Oilnova</string>"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/fork/about/ForkAbout.kt",
+    "old": "    const val REPOSITORY = \"https://github.com/bezeza/Kilonova\"",
+    "new": "    const val REPOSITORY = \"https://github.com/dodoko-yuria/oilnova\""
   }
 ]
