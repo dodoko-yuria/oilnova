@@ -11,6 +11,8 @@ Independent source patchset for [Kilonova](https://github.com/bezeza/Kilonova), 
 
 - **004 Minimal animations:** optional direct icon feedback when Disable animations is on; uses stock animators, fixes drawer swipe settle and category transitions. System support for the upstream process-local animator override is required at system scale zero.
 
+- **005 Adaptive content scale:** 50–120%, default 100%. Keep the mask size and transform split-layer art together on flat plates. Gradient backings remain fixed. Standard unthemed adaptive icons only; icon packs, glass and Original remain unchanged.
+
 ## Build
 
 The initial baseline is pinned to Kilonova `v0.3.2-fork.1` (commit `afa80f8267b83a5da9bdc1ae1f314e198fb466ae`). Changes are validated against exact source anchors. GitHub Actions runs unit tests and the release build on pushes to main, signs and verifies the APK, and publishes it alongside corresponding source via Releases. Version code is 10000 + run number to avoid downgrading earlier Oilnova builds.

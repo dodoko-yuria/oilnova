@@ -1,0 +1,97 @@
+[
+  {
+    "path": "app/src/main/java/com/supernova/launcher/data/Models.kt",
+    "old": "    val iconNormalization: Boolean = true,",
+    "new": "    val iconNormalization: Boolean = true,\n    val adaptiveContentScale: Int = 100,"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/data/Pref.kt",
+    "old": "    val iconNormalization = bool(\"icon_normalization\")",
+    "new": "    val iconNormalization = bool(\"icon_normalization\")\n    val adaptiveContentScale = int(\"adaptive_content_scale\", 50..120)"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/settings/SettingsCatalogue.kt",
+    "old": "                SettingItem.Header(R.string.group_icons),",
+    "new": "                SettingItem.Header(R.string.group_icons),\n                SettingItem.Slider(\n                    R.string.oilnova_adaptive_content_scale,\n                    min = 50, max = 120, step = 5,\n                    get = { it.adaptiveContentScale },\n                    set = { viewModel.set(Pref.adaptiveContentScale, it) },\n                    display = { context.getString(R.string.opacity_percent, it) }\n                ),"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/data/IconRenderer.kt",
+    "old": "    var normalizeSize: Boolean = false",
+    "new": "    var normalizeSize: Boolean = false\n    var adaptiveContentScale: Int = 100"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/data/IconRenderer.kt",
+    "old": "    fun renderOwnIcon(source: Drawable, shape: IconShape, customShape: CustomShapeSpec?, glass: IconGlass): Drawable {\n        val reshapes",
+    "new": "    fun renderOwnIcon(source: Drawable, shape: IconShape, customShape: CustomShapeSpec?, glass: IconGlass): Drawable {\n        if (source is AdaptiveIconDrawable && glass == IconGlass.OFF && adaptiveContentScale != 100) {\n            return scaledAdaptive(source, shape, customShape)\n        }\n        val reshapes"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/data/IconRenderer.kt",
+    "old": "    // A pack's own art. It is finished as the pack made it, so Reshape legacy",
+    "new": "    // The mask stays full size. On a flat plate, keep split-layer artwork\n    // aligned by scaling both layers together. Other backings stay fixed.\n    private fun scaledAdaptive(source: AdaptiveIconDrawable, shape: IconShape, customShape: CustomShapeSpec?): Drawable {\n        val size = iconSizePx\n        val customMask = shape.pathFor(size.toFloat(), customShape)\n        val mask = customMask ?: glassPainter.systemMask(source, size)\n        val bleed = (size * (if (customMask != null) ADAPTIVE_BLEED else PLATFORM_BLEED)).roundToInt()\n        val bounds = android.graphics.Rect(-bleed, -bleed, size + bleed, size + bleed)\n        val zoom = adaptiveContentScale.coerceIn(50, 120) / 100f\n        val plate = adaptiveFlatPlate(source)\n        val bitmap = createBitmap(size, size)\n        val canvas = Canvas(bitmap)\n        canvas.withClip(mask) {\n            if (plate != null) {\n                drawColor(plate)\n                withSave {\n                    scale(zoom, zoom, size / 2f, size / 2f)\n                    drawAdaptiveLayer(source.background, this, bounds)\n                    drawAdaptiveLayer(source.foreground, this, bounds)\n                }\n            } else {\n                drawAdaptiveLayer(source.background, this, bounds)\n                withSave {\n                    scale(zoom, zoom, size / 2f, size / 2f)\n                    drawAdaptiveLayer(source.foreground, this, bounds)\n                }\n            }\n        }\n        return if (shadow) withShadow(bitmap) else BitmapDrawable(resources, bitmap)\n    }\n\n    private fun drawAdaptiveLayer(layer: Drawable?, canvas: Canvas, bounds: android.graphics.Rect) {\n        if (layer == null) return\n        val previous = android.graphics.Rect(layer.bounds)\n        try {\n            layer.bounds = bounds\n            layer.draw(canvas)\n        } finally {\n            layer.bounds = previous\n        }\n    }\n\n    private fun adaptiveFlatPlate(source: AdaptiveIconDrawable): Int? {\n        val side = 96\n        val sample = createBitmap(side, side)\n        val canvas = Canvas(sample)\n        val bounds = android.graphics.Rect(0, 0, side, side)\n        try {\n            drawAdaptiveLayer(source.background, canvas, bounds)\n            drawAdaptiveLayer(source.foreground, canvas, bounds)\n            val pixels = IntArray(side * side)\n            sample.getPixels(pixels, 0, side, 0, 0, side, side)\n            return flatPlateColor(pixels, side)\n        } finally {\n            sample.recycle()\n        }\n    }\n\n    // A pack's own art. It is finished as the pack made it, so Reshape legacy"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/data/IconRenderer.kt",
+    "old": "        private const val ADAPTIVE_BLEED = 0.12f",
+    "new": "        internal fun flatPlateColor(pixels: IntArray, side: Int): Int? {\n            if (side < 2 || pixels.size != side * side) return null\n            val base = pixels[0]\n            if ((base ushr 24) != 255) return null\n            fun channel(color: Int, shift: Int): Int = (color ushr shift) and 255\n            fun matches(color: Int): Boolean =\n                (color ushr 24) == 255 &&\n                    kotlin.math.abs(channel(color, 16) - channel(base, 16)) <= 4 &&\n                    kotlin.math.abs(channel(color, 8) - channel(base, 8)) <= 4 &&\n                    kotlin.math.abs(channel(color, 0) - channel(base, 0)) <= 4\n            for (i in 0 until side) {\n                if (!matches(pixels[i]) || !matches(pixels[(side - 1) * side + i]) ||\n                    !matches(pixels[i * side]) || !matches(pixels[i * side + side - 1])) return null\n            }\n            return base\n        }\n\n        private const val ADAPTIVE_BLEED = 0.12f"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/data/AppCatalog.kt",
+    "old": "            \"${iconRenderer.glass}|$themedIcons|\" +",
+    "new": "            \"${iconRenderer.glass}|$themedIcons|adaptive-content-v1:${iconRenderer.adaptiveContentScale}|\" +"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/data/AppCatalog.kt",
+    "old": "    fun applyIconGlass(value: IconGlass) = synchronized(renderLock) {",
+    "new": "    fun applyAdaptiveContentScale(value: Int) = synchronized(renderLock) {\n        val scale = value.coerceIn(50, 120)\n        if (iconRenderer.adaptiveContentScale == scale) return\n        iconRenderer.adaptiveContentScale = scale\n        iconCache.evictAll()\n        listedShortcuts.clear()\n        dominantColors.clear()\n    }\n\n    fun applyIconGlass(value: IconGlass) = synchronized(renderLock) {"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/LauncherViewModel.kt",
+    "old": "    private var appliedSizeNormalize: Boolean? = null",
+    "new": "    private var appliedSizeNormalize: Boolean? = null\n    private var appliedAdaptiveContentScale: Int? = null"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/LauncherViewModel.kt",
+    "old": "                val sizeNormalizeChanged = prefs.iconNormalization != appliedSizeNormalize",
+    "new": "                val sizeNormalizeChanged = prefs.iconNormalization != appliedSizeNormalize\n                val contentScaleChanged = prefs.adaptiveContentScale != appliedAdaptiveContentScale"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/LauncherViewModel.kt",
+    "old": "                    packChanged, shapeChanged, normalizeChanged, sizeNormalizeChanged, shadowChanged,",
+    "new": "                    packChanged, shapeChanged, normalizeChanged, sizeNormalizeChanged, contentScaleChanged, shadowChanged,"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/LauncherViewModel.kt",
+    "old": "                appliedSizeNormalize = prefs.iconNormalization",
+    "new": "                appliedSizeNormalize = prefs.iconNormalization\n                appliedAdaptiveContentScale = prefs.adaptiveContentScale"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/LauncherViewModel.kt",
+    "old": "                    if (shadowChanged) catalog.applyIconShadow(prefs.iconShadow)",
+    "new": "                    if (contentScaleChanged) catalog.applyAdaptiveContentScale(prefs.adaptiveContentScale)\n                    if (shadowChanged) catalog.applyIconShadow(prefs.iconShadow)"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/LauncherViewModel.kt",
+    "old": "                        sizeNormalizeChanged || shadowChanged ||",
+    "new": "                        sizeNormalizeChanged || contentScaleChanged || shadowChanged ||"
+  },
+  {
+    "path": "app/src/main/res/values/strings.xml",
+    "old": "</resources>",
+    "new": "    <string name=\"oilnova_adaptive_content_scale\">Adaptive icon content scale</string>\n</resources>"
+  },
+  {
+    "path": "app/src/main/res/values-ru/strings.xml",
+    "old": "</resources>",
+    "new": "    <string name=\"oilnova_adaptive_content_scale\">Масштаб содержимого иконок</string>\n</resources>"
+  },
+  {
+    "path": "app/src/main/res/values-uk/strings.xml",
+    "old": "</resources>",
+    "new": "    <string name=\"oilnova_adaptive_content_scale\">Масштаб вмісту значків</string>\n</resources>"
+  },
+  {
+    "path": "app/src/test/java/com/supernova/launcher/data/AppItemEditsTest.kt",
+    "old": "class AppItemEditsTest {",
+    "new": "class AppItemEditsTest {\n\n    @Test\n    fun flatAdaptivePlateKeepsArtworkTogether() {\n        val plate = 0xffeeeeee.toInt()\n        val pixels = IntArray(25) { plate }\n        pixels[12] = 0xff339966.toInt()\n        assertEquals(plate, IconRenderer.flatPlateColor(pixels, 5))\n        pixels[4] = 0xff123456.toInt()\n        assertNull(IconRenderer.flatPlateColor(pixels, 5))\n        pixels[4] = 0x00eeeeee\n        assertNull(IconRenderer.flatPlateColor(pixels, 5))\n    }"
+  }
+]
