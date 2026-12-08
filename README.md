@@ -16,6 +16,8 @@ Independent source patchset for [Kilonova](https://github.com/bezeza/Kilonova), 
 - **006 Instant widget panel:** open, expand and close the home edit widget sheet without Material settling when animations are disabled. Keep gesture-driven interaction and the original full-animation mode.
 - **007 Hide settings tabs:** Labs toggle, off by default. Hide the Settings/Style bottom bar and retain the Style entry and Back navigation, with corrected navigation insets.
 
+- **008 Instant transient messages:** remove Material Snackbar slide and fade durations when launcher animations are disabled, including in minimal mode. Keep Undo, anchors, callbacks, accessibility timeout and full-animation mode.
+
 ## Build
 
 The initial baseline is pinned to Kilonova `v0.3.2-fork.1` (commit `afa80f8267b83a5da9bdc1ae1f314e198fb466ae`). Changes are validated against exact source anchors. GitHub Actions runs unit tests and the release build on pushes to main, signs and verifies the APK, and publishes it alongside corresponding source via Releases. Version code is 10000 + run number to avoid downgrading earlier Oilnova builds.

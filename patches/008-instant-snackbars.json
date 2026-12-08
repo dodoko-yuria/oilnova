@@ -1,0 +1,42 @@
+[
+  {
+    "path": "app/src/main/java/com/supernova/launcher/LauncherActivity.kt",
+    "old": "    // A widget's host id is kept while the Undo bar shows, so Undo brings the",
+    "new": "    // Snackbar has its own theme durations, independent of the launcher\n    // animation preference. Scope the override to this transient bar only.\n    private fun makeSnackbar(host: View, text: CharSequence, duration: Int): Snackbar {\n        if (Animations.enabled(viewModel.state.value.prefs)) return Snackbar.make(host, text, duration)\n        val themed = android.view.ContextThemeWrapper(host.context, R.style.ThemeOverlay_Oilnova_InstantSnackbar)\n        return Snackbar.make(themed, host, text, duration)\n    }\n\n    private fun makeSnackbar(host: View, text: Int, duration: Int): Snackbar =\n        makeSnackbar(host, host.resources.getText(text), duration)\n\n    // A widget's host id is kept while the Undo bar shows, so Undo brings the"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/LauncherActivity.kt",
+    "old": "                    Snackbar.make(binding.root, text, Snackbar.LENGTH_LONG)",
+    "new": "                    makeSnackbar(binding.root, text, Snackbar.LENGTH_LONG)"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/LauncherActivity.kt",
+    "old": "                Snackbar.make(binding.root, getString(R.string.app_hidden, app.label), Snackbar.LENGTH_LONG)",
+    "new": "                makeSnackbar(binding.root, getString(R.string.app_hidden, app.label), Snackbar.LENGTH_LONG)"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/LauncherActivity.kt",
+    "old": "        val snackbar = Snackbar\n            .make(host, R.string.item_removed, UNDO_DURATION_MS)",
+    "new": "        val snackbar = makeSnackbar(host, R.string.item_removed, UNDO_DURATION_MS)"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/LauncherActivity.kt",
+    "old": "        val bar = Snackbar\n            .make(host, R.string.folder_sorted, UNDO_DURATION_MS)",
+    "new": "        val bar = makeSnackbar(host, R.string.folder_sorted, UNDO_DURATION_MS)"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/LauncherActivity.kt",
+    "old": "            val snackbar = Snackbar.make(binding.root, R.string.page_removed, UNDO_DURATION_MS)",
+    "new": "            val snackbar = makeSnackbar(binding.root, R.string.page_removed, UNDO_DURATION_MS)"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/LauncherActivity.kt",
+    "old": "        val snackbar = Snackbar.make(binding.root, text, UNDO_DURATION_MS)",
+    "new": "        val snackbar = makeSnackbar(binding.root, text, UNDO_DURATION_MS)"
+  },
+  {
+    "path": "app/src/main/res/values/themes.xml",
+    "old": "</resources>",
+    "new": "    <!-- BaseTransientBottomBar resolves these integer durations at creation. -->\n    <style name=\"ThemeOverlay.Oilnova.InstantSnackbar\" parent=\"\">\n        <item name=\"motionDurationLong2\">0</item>\n        <item name=\"motionDurationMedium1\">0</item>\n    </style>\n</resources>"
+  }
+]
