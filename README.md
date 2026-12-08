@@ -9,7 +9,7 @@ Independent source patchset for [Kilonova](https://github.com/bezeza/Kilonova), 
 
 - **003 Drawer edge fade:** optional toggle in drawer settings, off by default. Applies to the app list, in-drawer search results and adjacent tab previews. No layout changes; zero fades skip offscreen rendering.
 
-- **004 Minimal animations:** optional direct icon feedback when Disable animations is on; uses stock animators, fixes drawer swipe settle and category transitions. System support for the upstream process-local animator override is required at system scale zero.
+- **004 Minimal animations:** only stock icon press/release scale is allowed when both switches are enabled. Disabling animations also removes drawer/category transitions, drag pickup enlargement, flight/drop and fade, extra drag shadow, and folder grid item transitions. A static drop picture bridges the asynchronous workspace/dock model update with a bounded fallback. Full animation mode retains upstream behavior; system animator override support is required for press feedback at system scale zero.
 
 - **005 Adaptive content scale:** 50–120%, default 100%. Keep the mask size and transform split-layer art together on flat plates. Gradient backings remain fixed. Standard unthemed adaptive icons only; icon packs, glass and Original remain unchanged.
 

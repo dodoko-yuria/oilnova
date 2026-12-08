@@ -17,7 +17,7 @@
   {
     "path": "app/src/main/java/com/supernova/launcher/ui/Animations.kt",
     "old": "    // Whether a jump to another page (home press, page action, desktop",
-    "new": "    // Minimal mode keeps only direct icon interaction, not screen transitions.\n    fun iconDuration(prefs: LauncherPrefs, baseMs: Long): Long =\n        if ((!prefs.disableAnimations || prefs.minimalAnimations) && ValueAnimator.areAnimatorsEnabled()) {\n            (baseMs * prefs.animationSpeed.factor).toLong().coerceAtLeast(0L)\n        } else 0L\n\n    // Whether a jump to another page (home press, page action, desktop"
+    "new": "    // Minimal mode keeps only icon press feedback, not screen transitions.\n    fun iconDuration(prefs: LauncherPrefs, baseMs: Long): Long =\n        if ((!prefs.disableAnimations || prefs.minimalAnimations) && ValueAnimator.areAnimatorsEnabled()) {\n            (baseMs * prefs.animationSpeed.factor).toLong().coerceAtLeast(0L)\n        } else 0L\n\n    // Whether a jump to another page (home press, page action, desktop"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/ui/PressScale.kt",
@@ -28,41 +28,6 @@
     "path": "app/src/main/java/com/supernova/launcher/ui/settings/SettingsCatalogue.kt",
     "old": "                    set = { viewModel.set(Pref.disableAnimations, it) }\n                ),\n                rows.choice(",
     "new": "                    set = { viewModel.set(Pref.disableAnimations, it) }\n                ),\n                SettingItem.Toggle(\n                    R.string.oilnova_minimal_animations,\n                    get = { it.minimalAnimations },\n                    set = { viewModel.set(Pref.minimalAnimations, it) },\n                    subtitle = R.string.oilnova_minimal_animations_summary\n                ).waitsOn(R.string.disable_animations) { !it.disableAnimations }.nested(),\n                rows.choice("
-  },
-  {
-    "path": "app/src/main/java/com/supernova/launcher/ui/LiveDragController.kt",
-    "old": "            Animations.duration(prefs, DRAG_PICKUP_MS),\n            picture.outset",
-    "new": "            if (isIconPayload(payload)) Animations.iconDuration(prefs, DRAG_PICKUP_MS)\n            else Animations.duration(prefs, DRAG_PICKUP_MS),\n            picture.outset"
-  },
-  {
-    "path": "app/src/main/java/com/supernova/launcher/ui/LiveDragController.kt",
-    "old": "    // What the add sheet hands out (a widget, a shortcut row) goes to the",
-    "new": "    private fun isIconPayload(payload: DragPayload): Boolean =\n        !isWidgetPayload(payload) && !isCategoryTilePayload(payload)\n\n    // What the add sheet hands out (a widget, a shortcut row) goes to the"
-  },
-  {
-    "path": "app/src/main/java/com/supernova/launcher/ui/LiveDragController.kt",
-    "old": "        val settleMs = Animations.duration(prefs, DRAG_SETTLE_MS)",
-    "new": "        val settleMs = if (isIconPayload(payload)) Animations.iconDuration(prefs, DRAG_SETTLE_MS)\n            else Animations.duration(prefs, DRAG_SETTLE_MS)"
-  },
-  {
-    "path": "app/src/main/java/com/supernova/launcher/ui/LiveDragController.kt",
-    "old": "        val source = currentDragSource(activeDragPayload)\n        activeDragPayload = null",
-    "new": "        val source = currentDragSource(activeDragPayload)\n        val iconDrag = activeDragPayload?.let(::isIconPayload) == true\n        activeDragPayload = null"
-  },
-  {
-    "path": "app/src/main/java/com/supernova/launcher/ui/LiveDragController.kt",
-    "old": "        fun restore(view: View) {\n            if (Animations.enabled(prefs) && !flewBack) {\n                view.animate().alpha(1f).setDuration(Animations.duration(prefs, 150L)).setInterpolator(null).start()",
-    "new": "        fun restore(view: View) {\n            val duration = if (iconDrag) Animations.iconDuration(prefs, 150L)\n                else Animations.duration(prefs, 150L)\n            if (duration > 0L && !flewBack) {\n                view.animate().alpha(1f).setDuration(duration).setInterpolator(null).start()"
-  },
-  {
-    "path": "app/src/main/java/com/supernova/launcher/ui/FolderReorderDrag.kt",
-    "old": "            Animations.duration(prefs(), PICKUP_MS), picture.outset",
-    "new": "            Animations.iconDuration(prefs(), PICKUP_MS), picture.outset"
-  },
-  {
-    "path": "app/src/main/java/com/supernova/launcher/ui/FolderReorderDrag.kt",
-    "old": "        layer.settle(rect, Animations.duration(prefs(), SETTLE_MS)) { reveal() }",
-    "new": "        layer.settle(rect, Animations.iconDuration(prefs(), SETTLE_MS)) { reveal() }"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/ui/DrawerController.kt",
@@ -102,16 +67,126 @@
   {
     "path": "app/src/main/res/values/strings.xml",
     "old": "</resources>",
-    "new": "    <string name=\"oilnova_minimal_animations\">Minimal animations</string>\n    <string name=\"oilnova_minimal_animations_summary\">Keep only icon press, pickup and release feedback.</string>\n</resources>"
+    "new": "    <string name=\"oilnova_minimal_animations\">Minimal animations</string>\n    <string name=\"oilnova_minimal_animations_summary\">Keep only the icon's press and release scale.</string>\n</resources>"
   },
   {
     "path": "app/src/main/res/values-ru/strings.xml",
     "old": "</resources>",
-    "new": "    <string name=\"oilnova_minimal_animations\">Минимальные анимации</string>\n    <string name=\"oilnova_minimal_animations_summary\">Сохранять только анимации нажатия, поднятия и отпускания ярлыков.</string>\n</resources>"
+    "new": "    <string name=\"oilnova_minimal_animations\">Минимальные анимации</string>\n    <string name=\"oilnova_minimal_animations_summary\">Сохранять только сжатие значка при нажатии и восстановление размера при отпускании.</string>\n</resources>"
   },
   {
     "path": "app/src/main/res/values-uk/strings.xml",
     "old": "</resources>",
-    "new": "    <string name=\"oilnova_minimal_animations\">Мінімальні анімації</string>\n    <string name=\"oilnova_minimal_animations_summary\">Зберігати лише анімації натискання, підняття та відпускання ярликів.</string>\n</resources>"
+    "new": "    <string name=\"oilnova_minimal_animations\">Мінімальні анімації</string>\n    <string name=\"oilnova_minimal_animations_summary\">Зберігати лише стискання значка при натисканні та відновлення розміру при відпусканні.</string>\n</resources>"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/LiveDragController.kt",
+    "old": "            if (isWidgetPayload(payload)) 1f else DRAG_PICKUP_SCALE,",
+    "new": "            if (isWidgetPayload(payload) || prefs.disableAnimations) 1f else DRAG_PICKUP_SCALE,"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/FolderReorderDrag.kt",
+    "old": "            picture.bitmap, grabRawX, grabRawY, picture.source, PICKUP_SCALE,",
+    "new": "            picture.bitmap, grabRawX, grabRawY, picture.source,\n            if (prefs().disableAnimations) 1f else PICKUP_SCALE,"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/DragLayer.kt",
+    "old": "            elevation = SHADOW_DP * resources.displayMetrics.density",
+    "new": "            // The icon bitmap already carries its own shadow. In instant\n            // mode do not add a second, hardware-rendered drag shadow.\n            elevation = if (durationMs > 0L) SHADOW_DP * resources.displayMetrics.density else 0f"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/FolderPopup.kt",
+    "old": "        binding.folderGrid.adapter = adapter\n        adapter.submit(members)",
+    "new": "        if (!animate) binding.folderGrid.itemAnimator = null\n        binding.folderGrid.adapter = adapter\n        adapter.submit(members)"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/PopupMotion.kt",
+    "old": "import com.supernova.launcher.R\n",
+    "new": "import com.supernova.launcher.R\nimport com.supernova.launcher.appGraph\n"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/PopupMotion.kt",
+    "old": "        val animate = speed > 0f",
+    "new": "        // Also cover callers using a default menu speed.\n        val prefs = popup.contentView.context.appGraph.preferences.latest\n        val animate = speed > 0f && prefs?.disableAnimations != true"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/PopupMotion.kt",
+    "old": "    if (!animate) exitTransition = null",
+    "new": "    if (!animate) {\n        exitTransition = null\n        animationStyle = 0\n    }"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/LiveDragController.kt",
+    "old": "        dragWindow = null\n        window.dismiss()",
+    "new": "        dragWindow = null\n        window.dismiss(animate = Animations.enabled(viewModel.state.value.prefs))"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/LiveDragController.kt",
+    "old": "        if (Animations.enabled(prefs)) {\n            icon.animate().scaleX(scale).scaleY(scale).setDuration(Animations.duration(prefs, DOCK_MERGE_MS)).start()\n        } else {\n            icon.scaleX = scale\n            icon.scaleY = scale\n        }",
+    "new": "        if (Animations.enabled(prefs)) {\n            icon.animate().scaleX(scale).scaleY(scale).setDuration(Animations.duration(prefs, DOCK_MERGE_MS)).start()\n        } else {\n            // The target stays at its real size in the instant mode.\n            icon.scaleX = 1f\n            icon.scaleY = 1f\n        }"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/DragLayer.kt",
+    "old": "    private var onSettled: (() -> Unit)? = null",
+    "new": "    private var onSettled: (() -> Unit)? = null\n    private var pendingHandoff: Runnable? = null"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/DragLayer.kt",
+    "old": "    // Flies the picture to `target` (screen coordinates), then removes it.",
+    "new": "    // No motion: snap the picture into its new cell immediately and keep it\n    // there until the real bound view can replace it. A bounded fallback\n    // handles a rejected/no-op write. The next gesture or cancel ends it.\n    fun snapUntil(target: RectF, ready: () -> Boolean, onEnd: () -> Unit) {\n        val view = dragView ?: return onEnd()\n        settling = true\n        onSettled = onEnd\n        view.animate().cancel()\n        view.pivotX = 0f\n        view.pivotY = 0f\n        view.x = target.left - origin[0]\n        view.y = target.top - origin[1]\n        view.scaleX = if (bitmapWidth > 0) target.width() / bitmapWidth else 1f\n        view.scaleY = if (bitmapHeight > 0) target.height() / bitmapHeight else 1f\n        val deadline = android.os.SystemClock.uptimeMillis() + 250L\n        val check = object : Runnable {\n            override fun run() {\n                if (pendingHandoff !== this || dragView !== view) return\n                if (ready() || android.os.SystemClock.uptimeMillis() >= deadline || !isAttachedToWindow) {\n                    finish()\n                } else {\n                    postOnAnimation(this)\n                }\n            }\n        }\n        pendingHandoff = check\n        postOnAnimation(check)\n    }\n\n    // Flies the picture to `target` (screen coordinates), then removes it."
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/DragLayer.kt",
+    "old": "    private fun finish() {\n        val onEnd = onSettled",
+    "new": "    private fun finish() {\n        pendingHandoff?.let { removeCallbacks(it) }\n        pendingHandoff = null\n        val onEnd = onSettled"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/LiveDragController.kt",
+    "old": "import com.supernova.launcher.data.LauncherItem\n",
+    "new": "import com.supernova.launcher.data.LauncherItem\nimport com.supernova.launcher.data.LauncherModel\n"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/LiveDragController.kt",
+    "old": "        val settleMs = Animations.duration(prefs, DRAG_SETTLE_MS)\n        val merge",
+    "new": "        val settleMs = Animations.duration(prefs, DRAG_SETTLE_MS)\n        val modelBefore = viewModel.state.value.model\n        val merge"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/LiveDragController.kt",
+    "old": "                    dragLayer.settle(dockIconRect(target.slot, prefs), settleMs) { finishDrag(accepted = true) }",
+    "new": "                    settleAccepted(dockIconRect(target.slot, prefs), settleMs, payload, modelBefore, merge)"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/LiveDragController.kt",
+    "old": "                        dragLayer.settle(workspaceSettleRect(target.canvas, payload, p, prefs), settleMs) {\n                            finishDrag(accepted = true)\n                        }",
+    "new": "                        settleAccepted(workspaceSettleRect(target.canvas, payload, p, prefs), settleMs, payload, modelBefore)"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/LiveDragController.kt",
+    "old": "    // The rect the picture was lifted from, for the fly-back.",
+    "new": "    private fun settleAccepted(\n        target: RectF,\n        duration: Long,\n        payload: DragPayload,\n        before: LauncherModel,\n        merge: Boolean = false\n    ) {\n        // A widget's and a category tile's existing lifecycle is unchanged.\n        // An add-sheet shortcut may need another picker before it exists.\n        val instantIcon = duration == 0L && !merge &&\n            !isWidgetPayload(payload) && !isCategoryTilePayload(payload) &&\n            payload !is DragPayload.NewShortcut\n        if (!instantIcon) {\n            dragLayer.settle(target, duration) { finishDrag(accepted = true) }\n            return\n        }\n        val id = (payload as? DragPayload.ExistingItem)?.itemId\n        val previous = before.items.firstOrNull { it.id == id }\n        dragLayer.snapUntil(target, ready = {\n            val model = viewModel.state.value.model\n            if (id == null) {\n                model.items != before.items\n            } else {\n                val current = model.items.firstOrNull { it.id == id }\n                current != previous && (settleRebound || current == null || current.container == ContainerType.FOLDER)\n            }\n        }) {\n            // No model change by the bounded fallback: restore the source\n            // immediately instead of adding another 250 ms of invisibility.\n            finishDrag(accepted = true, restoreSourceNow = viewModel.state.value.model.items == before.items)\n        }\n    }\n\n    // The rect the picture was lifted from, for the fly-back."
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/LiveDragController.kt",
+    "old": "    private fun finishDrag(accepted: Boolean, flewBack: Boolean = false) {",
+    "new": "    private fun finishDrag(accepted: Boolean, flewBack: Boolean = false, restoreSourceNow: Boolean = false) {"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/LiveDragController.kt",
+    "old": "        onDragEnded(accepted, flewBack)",
+    "new": "        onDragEnded(accepted, flewBack, restoreSourceNow)"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/LiveDragController.kt",
+    "old": "    private fun onDragEnded(accepted: Boolean, flewBack: Boolean) {",
+    "new": "    private fun onDragEnded(accepted: Boolean, flewBack: Boolean, restoreSourceNow: Boolean) {"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/LiveDragController.kt",
+    "old": "        source ?: return\n        if (accepted) {",
+    "new": "        source ?: return\n        if (accepted && !restoreSourceNow) {"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/LiveDragController.kt",
+    "old": "        fun restore(view: View) {\n            if (Animations.enabled(prefs) && !flewBack) {",
+    "new": "        fun restore(view: View) {\n            view.animate().cancel()\n            if (Animations.enabled(prefs) && !flewBack) {"
   }
 ]
