@@ -1,0 +1,52 @@
+[
+  {
+    "path": "app/src/main/java/com/supernova/launcher/data/Models.kt",
+    "old": "    val drawerTransition: DrawerTransition = DrawerTransition.SLIDE_UP,",
+    "new": "    val drawerTransition: DrawerTransition = DrawerTransition.SLIDE_UP,\n    val drawerEdgeFade: Boolean = false,"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/data/Pref.kt",
+    "old": "    val drawerTransition = choice(\"drawer_transition\", DrawerTransition.entries)",
+    "new": "    val drawerTransition = choice(\"drawer_transition\", DrawerTransition.entries)\n    val drawerEdgeFade = bool(\"drawer_edge_fade\")"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/settings/SettingsCatalogue.kt",
+    "old": "                ) { viewModel.set(Pref.drawerTransition, it) }.blockedWhen(animationsOff),",
+    "new": "                ) { viewModel.set(Pref.drawerTransition, it) }.blockedWhen(animationsOff),\n                SettingItem.Toggle(\n                    R.string.oilnova_drawer_edge_fade,\n                    get = { it.drawerEdgeFade },\n                    set = { viewModel.set(Pref.drawerEdgeFade, it) },\n                    subtitle = R.string.oilnova_drawer_edge_fade_summary\n                ),"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/DrawerController.kt",
+    "old": "        // Rows fade out towards both ends of the list. The bottom fade takes\n        // in the navigation bar the list scrolls under, so a row is all but\n        // gone by the time it is behind the buttons.\n        for (list in listOf(binding.drawerRecycler, binding.drawerSearchResults)) {\n            list.fadeTop = context.dp(LIST_FADE_DP)\n            list.fadeBottom = context.dp(LIST_FADE_DP) + listInset\n        }\n",
+    "new": "        applyEdgeFade(prefs)\n"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/DrawerController.kt",
+    "old": "    private fun applyInsetPadding() {",
+    "new": "    private fun applyEdgeFade(prefs: LauncherPrefs) {\n        val listInset = if (searchAtBottom && !searchRowLifted) 0 else barInsets.bottom\n        val top = if (prefs.drawerEdgeFade) context.dp(LIST_FADE_DP) else 0\n        val bottom = if (prefs.drawerEdgeFade) top + listInset else 0\n        binding.drawerRecycler.fadeTop = top\n        binding.drawerRecycler.fadeBottom = bottom\n        binding.drawerSearchResults.fadeTop = top\n        binding.drawerSearchResults.fadeBottom = bottom\n        peekList?.let {\n            it.fadeTop = top\n            it.fadeBottom = bottom\n        }\n    }\n\n    private fun applyInsetPadding() {"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/DrawerController.kt",
+    "old": "        applyStyle(state.prefs)\n        applyImeOptions(state.prefs)",
+    "new": "        applyStyle(state.prefs)\n        applyEdgeFade(state.prefs)\n        applyImeOptions(state.prefs)"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/EdgeFadeRecyclerView.kt",
+    "old": "        val top = fadeTop * strength(hiddenAbove(), fadeTop)\n        val bottom = fadeBottom * strength(hiddenBelow(), fadeBottom)",
+    "new": "        if (fadeTop <= 0 && fadeBottom <= 0) {\n            super.draw(canvas)\n            return\n        }\n        val top = if (fadeTop > 0) fadeTop * strength(hiddenAbove(), fadeTop) else 0f\n        val bottom = if (fadeBottom > 0) fadeBottom * strength(hiddenBelow(), fadeBottom) else 0f"
+  },
+  {
+    "path": "app/src/main/res/values/strings.xml",
+    "old": "</resources>",
+    "new": "    <string name=\"oilnova_drawer_edge_fade\">Fade list edges</string>\n    <string name=\"oilnova_drawer_edge_fade_summary\">Fade icons and search results near the top and bottom of the app drawer.</string>\n</resources>"
+  },
+  {
+    "path": "app/src/main/res/values-ru/strings.xml",
+    "old": "</resources>",
+    "new": "    <string name=\"oilnova_drawer_edge_fade\">Затемнение краёв списка</string>\n    <string name=\"oilnova_drawer_edge_fade_summary\">Плавное исчезновение значков у верхнего и нижнего края списка приложений и результатов поиска.</string>\n</resources>"
+  },
+  {
+    "path": "app/src/main/res/values-uk/strings.xml",
+    "old": "</resources>",
+    "new": "    <string name=\"oilnova_drawer_edge_fade\">Затемнення країв списку</string>\n    <string name=\"oilnova_drawer_edge_fade_summary\">Плавне зникнення значків біля верхнього й нижнього країв списку застосунків і результатів пошуку.</string>\n</resources>"
+  }
+]

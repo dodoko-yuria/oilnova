@@ -5,9 +5,9 @@ Independent source patchset for [Kilonova](https://github.com/bezeza/Kilonova), 
 ## Patches
 
 - **001 Identity:** Oilnova application ID and launcher labels.
-- **002 Disable animations:** use the original Kilonova disabled-animation paths by default and after restoring preferences; hide transition settings and remove the onboarding question and process animator-scale override. No custom animation engine, wallpaper, inset, icon-rendering or drag-picture patches. Android system animations and native widget behavior remain system-controlled.
+- **002 Animation settings:** stock Kilonova animation switch and related settings are available; animations default to disabled. The first-run animation question is omitted. No custom animation engine.
 
-- **003 Remove drawer edge fade:** remove the top and bottom gradient from the app drawer and its search results, including adjacent tab previews. Leave layout and scrolling unchanged and skip offscreen rendering when both fades are zero.
+- **003 Drawer edge fade:** optional toggle in drawer settings, off by default. Applies to the app list, in-drawer search results and adjacent tab previews. No layout changes; zero fades skip offscreen rendering.
 
 ## Build
 
