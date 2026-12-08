@@ -67,7 +67,7 @@
   {
     "path": "app/src/main/res/values/strings.xml",
     "old": "</resources>",
-    "new": "    <string name=\"oilnova_minimal_animations\">Minimal animations</string>\n    <string name=\"oilnova_minimal_animations_summary\">Keep only the icon's press and release scale.</string>\n</resources>"
+    "new": "    <string name=\"oilnova_minimal_animations\">Minimal animations</string>\n    <string name=\"oilnova_minimal_animations_summary\">Keep only the icon scale feedback on press and release.</string>\n</resources>"
   },
   {
     "path": "app/src/main/res/values-ru/strings.xml",
