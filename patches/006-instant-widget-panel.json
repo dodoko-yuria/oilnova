@@ -1,0 +1,37 @@
+[
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/HomeEditController.kt",
+    "old": "import androidx.appcompat.app.AppCompatActivity\n",
+    "new": "import androidx.appcompat.app.AppCompatActivity\nimport androidx.coordinatorlayout.widget.CoordinatorLayout\n"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/HomeEditController.kt",
+    "old": "            if (focused && isOpen) behavior.state = BottomSheetBehavior.STATE_EXPANDED",
+    "new": "            if (focused && isOpen) setSheetState(BottomSheetBehavior.STATE_EXPANDED)"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/HomeEditController.kt",
+    "old": "    // A pick from the sheet lands on the current page.",
+    "new": "    // Material's ViewDragHelper settles independently of ValueAnimator.\n    // Reattach the same behavior with its target stable state before layout:\n    // onLayoutChild then places the sheet directly at the correct offset.\n    // Keep callbacks, peek height, inset configuration and touch behavior.\n    private fun setSheetState(state: Int, animate: Boolean = true) {\n        if (behavior.state == state) return\n        if (animate && Animations.enabled(viewModel.state.value.prefs)) {\n            behavior.state = state\n            return\n        }\n        val sheet = binding.editWidgetSheet\n        val params = sheet.layoutParams as CoordinatorLayout.LayoutParams\n        params.behavior = null\n        behavior.state = state\n        params.behavior = behavior\n        sheet.requestLayout()\n    }\n\n    private fun transformWorkspace(scale: Float, shift: Float, duration: Long) {\n        val pager = binding.workspacePager\n        pager.animate().cancel()\n        if (duration > 0L) {\n            pager.animate().scaleX(scale).scaleY(scale).translationY(shift).setDuration(duration).start()\n        } else {\n            pager.scaleX = scale\n            pager.scaleY = scale\n            pager.translationY = shift\n        }\n    }\n\n    // A pick from the sheet lands on the current page."
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/HomeEditController.kt",
+    "old": "        pager.animate().scaleX(scale).scaleY(scale).translationY(shift.toFloat()).setDuration(duration).start()",
+    "new": "        transformWorkspace(scale, shift.toFloat(), duration)"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/HomeEditController.kt",
+    "old": "        binding.editWidgetSearch.setText(\"\")\n        behavior.state = BottomSheetBehavior.STATE_COLLAPSED",
+    "new": "        binding.editWidgetSearch.setText(\"\")\n        setSheetState(BottomSheetBehavior.STATE_COLLAPSED)"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/HomeEditController.kt",
+    "old": "        val fadeMs = Animations.duration(prefs, FADE_MS)\n        overlay?.root?.let { root ->\n            root.fade(0f, if (animate) fadeMs else 0L) { if (!isOpen) root.visibility = View.GONE }\n        }\n        host.setAddPageSlot(false)\n        val duration = Animations.duration(prefs, ZOOM_MS)\n        binding.workspacePager.animate().scaleX(1f).scaleY(1f).translationY(0f).setDuration(duration).start()\n        fadeHomeChrome(1f, fadeMs)",
+    "new": "        val fadeMs = if (animate) Animations.duration(prefs, FADE_MS) else 0L\n        overlay?.root?.let { root ->\n            root.fade(0f, fadeMs) { if (!isOpen) root.visibility = View.GONE }\n        }\n        host.setAddPageSlot(false)\n        val duration = if (animate) Animations.duration(prefs, ZOOM_MS) else 0L\n        transformWorkspace(1f, 0f, duration)\n        fadeHomeChrome(1f, fadeMs)"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/HomeEditController.kt",
+    "old": "        if (behavior.state != BottomSheetBehavior.STATE_HIDDEN) {\n            behavior.state = BottomSheetBehavior.STATE_HIDDEN\n        }",
+    "new": "        setSheetState(BottomSheetBehavior.STATE_HIDDEN, animate)"
+  }
+]

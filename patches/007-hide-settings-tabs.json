@@ -1,0 +1,57 @@
+[
+  {
+    "path": "app/src/main/java/com/supernova/launcher/data/Models.kt",
+    "old": "    val labsShowComponent: Boolean = false,",
+    "new": "    val labsShowComponent: Boolean = false,\n    val labsHideSettingsTabs: Boolean = false,"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/data/Pref.kt",
+    "old": "    val labsShowComponent = bool(\"labs_show_component\")",
+    "new": "    val labsShowComponent = bool(\"labs_show_component\")\n    val labsHideSettingsTabs = bool(\"labs_hide_settings_tabs\")"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/settings/SettingsCatalogue.kt",
+    "old": "                SettingItem.Toggle(\n                    R.string.labs_show_component,",
+    "new": "                SettingItem.Toggle(\n                    R.string.oilnova_hide_settings_tabs,\n                    get = { it.labsHideSettingsTabs },\n                    set = { viewModel.set(Pref.labsHideSettingsTabs, it) },\n                    subtitle = R.string.oilnova_hide_settings_tabs_summary\n                ),\n                SettingItem.Toggle(\n                    R.string.labs_show_component,"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/SettingsActivity.kt",
+    "old": "            styleFromList && currentTab == Tab.STYLE && currentSection == null -> {",
+    "new": "            styleReturnsToSettings(viewModel.state.value.prefs) && currentSection == null -> {"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/SettingsActivity.kt",
+    "old": "                    applySettingsSurface(state.prefs)\n                    // Night mode",
+    "new": "                    applySettingsTabs(state.prefs)\n                    applySettingsSurface(state.prefs)\n                    // Night mode"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/SettingsActivity.kt",
+    "old": "        backCallback.isEnabled = section != null || searchActive || (styleFromList && currentTab == Tab.STYLE)\n\n        applyHeader(section)",
+    "new": "        applyHeader(section)"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/SettingsActivity.kt",
+    "old": "    private fun applyHeader(section: SettingsSection?) {",
+    "new": "    private fun styleReturnsToSettings(prefs: LauncherPrefs): Boolean =\n        currentTab == Tab.STYLE && (styleFromList || prefs.labsHideSettingsTabs)\n\n    private fun applySettingsTabs(prefs: LauncherPrefs) {\n        val backEnabled = currentSection != null || searchActive || styleReturnsToSettings(prefs)\n        if (backCallback.isEnabled != backEnabled) backCallback.isEnabled = backEnabled\n        val visible = currentSection == null && !prefs.labsHideSettingsTabs\n        if (binding.settingsTabs.isVisible != visible) {\n            binding.settingsTabs.isVisible = visible\n            applyListBottomPadding()\n            ViewCompat.requestApplyInsets(binding.root)\n            applyNavButtons()\n        }\n    }\n\n    private fun applyHeader(section: SettingsSection?) {"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/SettingsActivity.kt",
+    "old": "        if (binding.settingsTabs.isVisible != root) {\n            binding.settingsTabs.isVisible = root\n            ViewCompat.requestApplyInsets(binding.root)\n            applyNavButtons()\n        }",
+    "new": "        applySettingsTabs(viewModel.state.value.prefs)"
+  },
+  {
+    "path": "app/src/main/res/values/strings.xml",
+    "old": "</resources>",
+    "new": "    <string name=\"oilnova_hide_settings_tabs\">Hide bottom settings tabs</string>\n    <string name=\"oilnova_hide_settings_tabs_summary\">Remove the Settings and Style tab bar. Style remains available in the settings list.</string>\n</resources>"
+  },
+  {
+    "path": "app/src/main/res/values-ru/strings.xml",
+    "old": "</resources>",
+    "new": "    <string name=\"oilnova_hide_settings_tabs\">Скрыть нижнюю панель настроек</string>\n    <string name=\"oilnova_hide_settings_tabs_summary\">Скрывает вкладки «Настройки» и «Стиль». Стиль остаётся доступен из списка настроек.</string>\n</resources>"
+  },
+  {
+    "path": "app/src/main/res/values-uk/strings.xml",
+    "old": "</resources>",
+    "new": "    <string name=\"oilnova_hide_settings_tabs\">Приховати нижню панель налаштувань</string>\n    <string name=\"oilnova_hide_settings_tabs_summary\">Приховує вкладки «Налаштування» та «Стиль». Стиль залишається доступним зі списку налаштувань.</string>\n</resources>"
+  }
+]
