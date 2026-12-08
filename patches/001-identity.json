@@ -1,0 +1,72 @@
+[
+  {
+    "path": "app/build.gradle.kts",
+    "old": "applicationId = \"io.github.bezeza.kilonova\"",
+    "new": "applicationId = \"io.github.dodoko_yuria.oilnova\""
+  },
+  {
+    "path": "app/src/main/res/values/strings.xml",
+    "old": "    <string name=\"app_name\" translatable=\"false\">Kilonova</string>",
+    "new": "    <string name=\"app_name\" translatable=\"false\">Oilnova</string>"
+  },
+  {
+    "path": "app/src/main/res/values/strings.xml",
+    "old": "    <string name=\"app_label\" translatable=\"false\">Kilonova</string>",
+    "new": "    <string name=\"app_label\" translatable=\"false\">Oilnova</string>"
+  },
+  {
+    "path": "app/src/main/res/values/strings.xml",
+    "old": "    <string name=\"about_device_details\">Kilonova %1$s, Android %2$s (API %3$d), %4$s</string>",
+    "new": "    <string name=\"about_device_details\">Oilnova %1$s, Android %2$s (API %3$d), %4$s</string>"
+  },
+  {
+    "path": "app/src/main/res/values/strings.xml",
+    "old": "    <string name=\"about_source_url\" translatable=\"false\">https://github.com/bezeza/Kilonova</string>",
+    "new": "    <string name=\"about_source_url\" translatable=\"false\">https://github.com/dodoko-yuria/oilnova</string>"
+  },
+  {
+    "path": "app/src/main/res/values/strings.xml",
+    "old": "    <string name=\"crash_log_subject\">Kilonova crash log</string>",
+    "new": "    <string name=\"crash_log_subject\">Oilnova crash log</string>"
+  },
+  {
+    "path": "app/src/main/res/values/strings.xml",
+    "old": "    <string name=\"settings_group_app\" translatable=\"false\">Kilonova</string>",
+    "new": "    <string name=\"settings_group_app\" translatable=\"false\">Oilnova</string>"
+  },
+  {
+    "path": "app/src/main/res/values/strings.xml",
+    "old": "    <string name=\"settings_launcher_label\">Kilonova Settings</string>",
+    "new": "    <string name=\"settings_launcher_label\">Oilnova Settings</string>"
+  },
+  {
+    "path": "app/src/main/res/values-ru/strings.xml",
+    "old": "    <string name=\"about_device_details\">Kilonova %1$s, Android %2$s (API %3$d), %4$s</string>",
+    "new": "    <string name=\"about_device_details\">Oilnova %1$s, Android %2$s (API %3$d), %4$s</string>"
+  },
+  {
+    "path": "app/src/main/res/values-ru/strings.xml",
+    "old": "    <string name=\"crash_log_subject\">Журнал сбоев Kilonova</string>",
+    "new": "    <string name=\"crash_log_subject\">Журнал сбоев Oilnova</string>"
+  },
+  {
+    "path": "app/src/main/res/values-ru/strings.xml",
+    "old": "    <string name=\"settings_launcher_label\">Настройки Kilonova</string>",
+    "new": "    <string name=\"settings_launcher_label\">Настройки Oilnova</string>"
+  },
+  {
+    "path": "app/src/main/res/values-uk/strings.xml",
+    "old": "    <string name=\"about_device_details\">Kilonova %1$s, Android %2$s (API %3$d), %4$s</string>",
+    "new": "    <string name=\"about_device_details\">Oilnova %1$s, Android %2$s (API %3$d), %4$s</string>"
+  },
+  {
+    "path": "app/src/main/res/values-uk/strings.xml",
+    "old": "    <string name=\"crash_log_subject\">Журнал збоїв Kilonova</string>",
+    "new": "    <string name=\"crash_log_subject\">Журнал збоїв Oilnova</string>"
+  },
+  {
+    "path": "app/src/main/res/values-uk/strings.xml",
+    "old": "    <string name=\"settings_launcher_label\">Налаштування Kilonova</string>",
+    "new": "    <string name=\"settings_launcher_label\">Налаштування Oilnova</string>"
+  }
+]

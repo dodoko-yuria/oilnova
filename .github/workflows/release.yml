@@ -1,0 +1,73 @@
+name: Oilnova release
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: oilnova-release
+  cancel-in-progress: true
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      UPSTREAM_REF: afa80f8267b83a5da9bdc1ae1f314e198fb466ae
+      UPSTREAM_TAG: v0.3.2-fork.1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: bezeza/Kilonova
+          ref: ${{ env.UPSTREAM_REF }}
+          path: upstream
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Apply source patches
+        run: |
+          code=$((10000 + GITHUB_RUN_NUMBER))
+          name="$UPSTREAM_TAG-oil.$GITHUB_RUN_NUMBER"
+          python3 scripts/apply.py upstream --version-code "$code" --version-name "$name"
+          echo "OILNOVA_VERSION=$name" >> "$GITHUB_ENV"
+      - name: Accept Android SDK licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+      - name: Unit tests and unsigned build
+        working-directory: upstream
+        run: bash gradlew --no-daemon :app:testDebugUnitTest :app:assembleRelease
+      - name: Sign release
+        env:
+          KEYSTORE_BASE64: ${{ secrets.OILNOVA_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.OILNOVA_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.OILNOVA_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.OILNOVA_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for name in KEYSTORE_BASE64 STORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::Missing Oilnova signing configuration: $name"
+              exit 1
+            fi
+          done
+          key="$RUNNER_TEMP/oilnova.keystore"
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$key"
+          tools="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
+          mkdir -p dist
+          "$tools/zipalign" -P 16 -f 4 upstream/app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
+          "$tools/apksigner" sign --ks "$key" --ks-key-alias "$KEY_ALIAS" --ks-pass env:STORE_PASSWORD --key-pass env:KEY_PASSWORD --out "dist/Oilnova-$OILNOVA_VERSION.apk" "$RUNNER_TEMP/aligned.apk"
+          "$tools/apksigner" verify --verbose "dist/Oilnova-$OILNOVA_VERSION.apk"
+      - name: Package corresponding source
+        run: |
+          git -C upstream add -u
+          git -C upstream -c user.name=Oilnova -c user.email=oilnova@users.noreply.github.com commit -m "Oilnova source patches"
+          git -C upstream archive --format=zip --prefix=Oilnova/ -o "$PWD/dist/Oilnova-source.zip" HEAD
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "oilnova-$OILNOVA_VERSION" dist/* --target "$GITHUB_SHA" --title "Oilnova $OILNOVA_VERSION" --notes "Clean Kilonova $UPSTREAM_TAG with Oilnova source patches. Launcher-owned animations disabled."
