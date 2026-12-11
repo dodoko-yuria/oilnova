@@ -10,19 +10,14 @@
     "new": "    val disableAnimations = bool(\"disable_animations\")\n    val minimalAnimations = bool(\"minimal_animations\")"
   },
   {
-    "path": "app/src/main/java/com/supernova/launcher/SupernovaApp.kt",
-    "old": "graph.preferences.flow.map { !it.disableAnimations }.distinctUntilChanged()",
-    "new": "graph.preferences.flow.map { !it.disableAnimations || it.minimalAnimations }.distinctUntilChanged()"
-  },
-  {
     "path": "app/src/main/java/com/supernova/launcher/ui/Animations.kt",
     "old": "    // Whether a jump to another page (home press, page action, desktop",
     "new": "    // Minimal mode keeps only icon press feedback, not screen transitions.\n    fun iconDuration(prefs: LauncherPrefs, baseMs: Long): Long =\n        if ((!prefs.disableAnimations || prefs.minimalAnimations) && ValueAnimator.areAnimatorsEnabled()) {\n            (baseMs * prefs.animationSpeed.factor).toLong().coerceAtLeast(0L)\n        } else 0L\n\n    // Whether a jump to another page (home press, page action, desktop"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/ui/PressScale.kt",
-    "old": "                val ms = if (prefs == null) 0L else Animations.duration(prefs, if (inward) IN_MS else OUT_MS)",
-    "new": "                val base = if (inward) IN_MS else OUT_MS\n                val ms = when {\n                    prefs == null -> 0L\n                    depth == ICON_PRESSED -> Animations.iconDuration(prefs, base)\n                    else -> Animations.duration(prefs, base)\n                }"
+    "old": "                val ms = if (prefs == null) 0L else Animations.duration(prefs, if (inward) inMs else outMs)",
+    "new": "                val base = if (inward) inMs else outMs\n                val ms = when {\n                    prefs == null -> 0L\n                    isIcon -> Animations.iconDuration(prefs, base)\n                    else -> Animations.duration(prefs, base)\n                }"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/ui/settings/SettingsCatalogue.kt",
@@ -48,21 +43,6 @@
     "path": "app/src/main/java/com/supernova/launcher/ui/DrawerController.kt",
     "old": "        if (open) {\n            val settle = SwipeSettle.of(sheet.translationY, -velocityY, nominal)\n            animateProgress(1f, settle.durationMs, settle) { focusOnOpen(prefs, forSearch = false) }",
     "new": "        if (open) {\n            val settle = SwipeSettle.of(sheet.translationY, -velocityY, nominal)\n            animateProgress(1f, if (Animations.enabled(prefs)) settle.durationMs else 0L, settle) {\n                focusOnOpen(prefs, forSearch = false)\n            }"
-  },
-  {
-    "path": "app/src/main/java/com/supernova/launcher/fork/categories/CategoriesController.kt",
-    "old": "import com.supernova.launcher.R\n",
-    "new": "import com.supernova.launcher.R\nimport com.supernova.launcher.appGraph\nimport com.supernova.launcher.ui.Animations\n"
-  },
-  {
-    "path": "app/src/main/java/com/supernova/launcher/fork/categories/CategoriesController.kt",
-    "old": "        screen.show(group, apps, look, animate = true)",
-    "new": "        screen.show(group, apps, look, animate = recycler.context.appGraph.preferences.latest?.let(Animations::enabled) == true)"
-  },
-  {
-    "path": "app/src/main/java/com/supernova/launcher/fork/categories/CategoriesController.kt",
-    "old": "        screen.hide(animate && wasOpen)",
-    "new": "        screen.hide(animate && wasOpen && recycler.context.appGraph.preferences.latest?.let(Animations::enabled) == true)"
   },
   {
     "path": "app/src/main/res/values/strings.xml",
@@ -188,5 +168,10 @@
     "path": "app/src/main/java/com/supernova/launcher/ui/LiveDragController.kt",
     "old": "        fun restore(view: View) {\n            if (Animations.enabled(prefs) && !flewBack) {",
     "new": "        fun restore(view: View) {\n            view.animate().cancel()\n            if (Animations.enabled(prefs) && !flewBack) {"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/fork/categories/Jelly.kt",
+    "old": "        val ms = duration(view.context, if (pressed) inMs else OUT_MS)",
+    "new": "        val prefs = view.context.appGraph.preferences.latest\n        val base = if (pressed) inMs else OUT_MS\n        val ms = when {\n            prefs == null -> 0L\n            icon -> Animations.iconDuration(prefs, base)\n            else -> Animations.duration(prefs, base)\n        }"
   }
 ]

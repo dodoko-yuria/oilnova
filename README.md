@@ -5,15 +5,15 @@ Independent source patchset for [Kilonova](https://github.com/bezeza/Kilonova), 
 ## Patches
 
 - **001 Identity:** Oilnova application ID and launcher labels.
-- **002 Animation settings:** stock Kilonova animation switch and related settings are available; animations default to disabled. The first-run animation question is omitted. No custom animation engine.
+- **002 Animation settings:** stock Kilonova animation switch and related settings are available; animations default to disabled. The first-run animation question has been removed upstream. No custom animation engine.
 
 - **003 Drawer edge fade:** optional toggle in drawer settings, off by default. Applies to the app list, in-drawer search results and adjacent tab previews. No layout changes; zero fades skip offscreen rendering.
 
-- **004 Minimal animations:** only stock icon press/release scale is allowed when both switches are enabled. Disabling animations also removes drawer/category transitions, drag pickup enlargement, flight/drop and fade, extra drag shadow, and folder grid item transitions. A static drop picture bridges the asynchronous workspace/dock model update with a bounded fallback. Full animation mode retains upstream behavior; system animator override support is required for press feedback at system scale zero.
+- **004 Minimal animations:** only stock icon press/release scale is allowed when both switches are enabled. Disabling animations also removes drawer/category transitions, drag pickup enlargement, flight/drop and fade, extra drag shadow, and folder grid item transitions. A static drop picture bridges the asynchronous workspace/dock model update with a bounded fallback. Full animation mode retains upstream behavior; press feedback respects the Android animator duration scale, as in the new upstream.
 
 - **005 Adaptive content scale:** 50–120%, default 100%. Keep the mask size and transform split-layer art together on flat plates. Gradient backings remain fixed. Standard unthemed adaptive icons only; icon packs, glass and Original remain unchanged.
 
-- **006 Instant widget panel:** open, expand and close the home edit widget sheet without Material settling when animations are disabled. Keep gesture-driven interaction and the original full-animation mode.
+- **006 Instant widget panel:** use upstream instant sheet settling and snap workspace transforms directly when animations are disabled. Keep gesture-driven interaction and the original full-animation mode.
 - **007 Hide settings tabs:** Labs toggle, off by default. Hide the Settings/Style bottom bar and retain the Style entry and Back navigation, with corrected navigation insets.
 
 - **008 Instant transient messages:** remove Material Snackbar slide and fade durations when launcher animations are disabled, including in minimal mode. Keep Undo, anchors, callbacks, accessibility timeout and full-animation mode.
@@ -22,7 +22,7 @@ Independent source patchset for [Kilonova](https://github.com/bezeza/Kilonova), 
 
 ## Build
 
-The initial baseline is pinned to Kilonova `v0.3.2-fork.1` (commit `afa80f8267b83a5da9bdc1ae1f314e198fb466ae`). Changes are validated against exact source anchors. GitHub Actions runs unit tests and the release build on pushes to main, signs and verifies the APK, and publishes it alongside corresponding source via Releases. Version code is 10000 + run number to avoid downgrading earlier Oilnova builds.
+The initial baseline is pinned to Kilonova `v0.3.5-fork.1.1` (commit `2b8a78f16771bc6cca0992d69d1c30ee10c4d00d`). Changes are validated against exact source anchors. GitHub Actions runs unit tests and the release build on pushes to main, signs and verifies the APK, and publishes it alongside corresponding source via Releases. Version code is 10000 + run number to avoid downgrading earlier Oilnova builds.
 
 After recreating the repository, configure these Actions secrets with the **original** signing key to keep update compatibility:
 - OILNOVA_KEYSTORE_BASE64

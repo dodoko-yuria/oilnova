@@ -13,8 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      UPSTREAM_REF: afa80f8267b83a5da9bdc1ae1f314e198fb466ae
-      UPSTREAM_TAG: v0.3.2-fork.1
+      UPSTREAM_REF: 2b8a78f16771bc6cca0992d69d1c30ee10c4d00d
+      UPSTREAM_TAG: v0.3.5-fork.1.1
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -70,4 +70,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "oilnova-$OILNOVA_VERSION" dist/* --target "$GITHUB_SHA" --title "Oilnova $OILNOVA_VERSION" --notes "Clean Kilonova $UPSTREAM_TAG with Oilnova source patches. Launcher-owned animations disabled."
+          gh release create "oilnova-$OILNOVA_VERSION" dist/* --target "$GITHUB_SHA" --title "Oilnova $OILNOVA_VERSION" --notes "Clean Kilonova $UPSTREAM_TAG with Oilnova source patches. Includes Oilnova configurable source patches."

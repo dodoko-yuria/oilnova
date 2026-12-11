@@ -3,30 +3,5 @@
     "path": "app/src/main/java/com/supernova/launcher/data/Models.kt",
     "old": "val disableAnimations: Boolean = false",
     "new": "val disableAnimations: Boolean = true"
-  },
-  {
-    "path": "app/src/main/java/com/supernova/launcher/onboarding/OnboardingActivity.kt",
-    "old": "import com.supernova.launcher.ui.AnimationScale\n",
-    "new": ""
-  },
-  {
-    "path": "app/src/main/java/com/supernova/launcher/onboarding/OnboardingActivity.kt",
-    "old": "onImported = { askHomeRoleThen { finishOnboarding(askAnimations = false) } }",
-    "new": "onImported = { askHomeRoleThen { finishOnboarding() } }"
-  },
-  {
-    "path": "app/src/main/java/com/supernova/launcher/onboarding/OnboardingActivity.kt",
-    "old": "    // askAnimations: false once answered, and for a restored backup, which\n    // brings its own animation setting.\n    private fun finishOnboarding(askAnimations: Boolean = true) {",
-    "new": "    private fun finishOnboarding() {"
-  },
-  {
-    "path": "app/src/main/java/com/supernova/launcher/onboarding/OnboardingActivity.kt",
-    "old": "        if (askAnimations && AnimationScale.systemAnimationsOff(this)) {\n            askAnimationsThen { finishOnboarding(askAnimations = false) }\n            return\n        }\n",
-    "new": ""
-  },
-  {
-    "path": "app/src/main/java/com/supernova/launcher/onboarding/OnboardingActivity.kt",
-    "old": "    // AnimationsQuestion, on the home screen when it finished this run.\n    private fun askAnimationsThen(then: () -> Unit) {\n        AnimationsQuestion.ask(OnboardingHomeHandover.dialogHost(this) ?: this) { off ->\n            viewModel.setAll(listOf(PrefWrite(Pref.disableAnimations, off)))\n            then()\n        }\n    }\n\n",
-    "new": ""
   }
 ]
