@@ -1,0 +1,82 @@
+[
+  {
+    "path": "app/src/main/java/com/supernova/launcher/data/IconRenderer.kt",
+    "old": "    var adaptiveContentScale: Int = 100",
+    "new": "    var adaptiveContentScale: Int = ADAPTIVE_SCALE_DEFAULT"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/data/IconRenderer.kt",
+    "old": "adaptiveContentScale != 100)",
+    "new": "adaptiveContentScale != ADAPTIVE_SCALE_DEFAULT)"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/data/IconRenderer.kt",
+    "old": "    private fun scaledAdaptive(source: AdaptiveIconDrawable, shape: IconShape, customShape: CustomShapeSpec?): Drawable {",
+    "new": "    private fun scaledAdaptive(\n        source: AdaptiveIconDrawable,\n        shape: IconShape,\n        customShape: CustomShapeSpec?\n    ): Drawable {"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/data/IconRenderer.kt",
+    "old": "        val zoom = adaptiveContentScale.coerceIn(50, 120) / 100f",
+    "new": "        val zoom = adaptiveContentScale.coerceIn(ADAPTIVE_SCALE_MIN, ADAPTIVE_SCALE_MAX) /\n            ADAPTIVE_SCALE_DEFAULT.toFloat()"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/data/IconRenderer.kt",
+    "old": "        val side = 96\n        val sample = createBitmap(side, side)",
+    "new": "        val side = FLAT_PLATE_SAMPLE_SIDE\n        val sample = createBitmap(side, side)"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/data/IconRenderer.kt",
+    "old": "        // AdaptiveIconDrawable's own: its layers reach a quarter past the icon.\n        internal fun flatPlateColor(pixels: IntArray, side: Int): Int? {\n            if (side < 2 || pixels.size != side * side) return null\n            val base = pixels[0]\n            if ((base ushr 24) != 255) return null\n            fun channel(color: Int, shift: Int): Int = (color ushr shift) and 255\n            fun matches(color: Int): Boolean =\n                (color ushr 24) == 255 &&\n                    kotlin.math.abs(channel(color, 16) - channel(base, 16)) <= 4 &&\n                    kotlin.math.abs(channel(color, 8) - channel(base, 8)) <= 4 &&\n                    kotlin.math.abs(channel(color, 0) - channel(base, 0)) <= 4\n            for (i in 0 until side) {\n                if (!matches(pixels[i]) || !matches(pixels[(side - 1) * side + i]) ||\n                    !matches(pixels[i * side]) || !matches(pixels[i * side + side - 1])) return null\n            }\n            return base\n        }\n\n        private const val PLATFORM_BLEED = 0.25f",
+    "new": "        internal const val ADAPTIVE_SCALE_MIN = 50\n        internal const val ADAPTIVE_SCALE_MAX = 120\n        internal const val ADAPTIVE_SCALE_DEFAULT = 100\n        private const val FLAT_PLATE_SAMPLE_SIDE = 96\n        private const val FLAT_PLATE_CHANNEL_MASK = 255\n        private const val FLAT_PLATE_RED_SHIFT = 16\n        private const val FLAT_PLATE_GREEN_SHIFT = 8\n        private const val FLAT_PLATE_COLOR_TOLERANCE = 4\n\n        internal fun flatPlateColor(pixels: IntArray, side: Int): Int? {\n            if (side < 2 || pixels.size != side * side) return null\n            val base = pixels[0]\n            fun channel(color: Int, shift: Int): Int = (color ushr shift) and FLAT_PLATE_CHANNEL_MASK\n            fun close(color: Int, shift: Int): Boolean =\n                kotlin.math.abs(channel(color, shift) - channel(base, shift)) <= FLAT_PLATE_COLOR_TOLERANCE\n            fun matches(color: Int): Boolean {\n                val opaque = (color ushr ALPHA_SHIFT) == FLAT_PLATE_CHANNEL_MASK\n                val redMatches = close(color, FLAT_PLATE_RED_SHIFT)\n                val greenMatches = close(color, FLAT_PLATE_GREEN_SHIFT)\n                return opaque && redMatches && greenMatches && close(color, 0)\n            }\n            val flat = (base ushr ALPHA_SHIFT) == FLAT_PLATE_CHANNEL_MASK &&\n                (0 until side).all { i ->\n                    val horizontal = matches(pixels[i]) && matches(pixels[(side - 1) * side + i])\n                    val vertical = matches(pixels[i * side]) && matches(pixels[i * side + side - 1])\n                    horizontal && vertical\n                }\n            return base.takeIf { flat }\n        }\n\n        // AdaptiveIconDrawable's own: its layers reach a quarter past the icon.\n        private const val PLATFORM_BLEED = 0.25f"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/data/AppCatalog.kt",
+    "old": "        val scale = value.coerceIn(50, 120)",
+    "new": "        val scale = value.coerceIn(IconRenderer.ADAPTIVE_SCALE_MIN, IconRenderer.ADAPTIVE_SCALE_MAX)"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/data/Pref.kt",
+    "old": "    val adaptiveContentScale = int(\"adaptive_content_scale\", 50..120)",
+    "new": "    val adaptiveContentScale = int(\n        \"adaptive_content_scale\", IconRenderer.ADAPTIVE_SCALE_MIN..IconRenderer.ADAPTIVE_SCALE_MAX\n    )"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/DragLayer.kt",
+    "old": "        val deadline = android.os.SystemClock.uptimeMillis() + 250L",
+    "new": "        val deadline = android.os.SystemClock.uptimeMillis() + SNAP_HANDOFF_TIMEOUT_MS"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/DragLayer.kt",
+    "old": "        const val SHADOW_DP = 10f",
+    "new": "        const val SNAP_HANDOFF_TIMEOUT_MS = 250L\n        const val SHADOW_DP = 10f"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/LauncherViewModel.kt",
+    "old": "                    packChanged, shapeChanged, normalizeChanged, sizeNormalizeChanged, contentScaleChanged, shadowChanged,",
+    "new": "                    packChanged, shapeChanged, normalizeChanged, sizeNormalizeChanged,\n                    contentScaleChanged, shadowChanged,"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/LiveDragController.kt",
+    "old": "                        settleAccepted(workspaceSettleRect(target.canvas, payload, p, prefs), settleMs, payload, modelBefore)",
+    "new": "                        settleAccepted(\n                            workspaceSettleRect(target.canvas, payload, p, prefs), settleMs, payload, modelBefore\n                        )"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/HomeEditController.kt",
+    "old": "class HomeEditController(",
+    "new": "@Suppress(\"TooManyFunctions\") // Edit-mode controller owns the existing host callbacks.\nclass HomeEditController("
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/DrawerController.kt",
+    "old": "            override fun onSlide(bottomSheet: View, slideOffset: Float) {\n                if (!isVisible || isPulling || progressAnimator != null) return",
+    "new": "            @Suppress(\"ReturnCount\") // Independent guards prevent stale sheet callbacks.\n            override fun onSlide(bottomSheet: View, slideOffset: Float) {\n                if (!isVisible || isPulling || progressAnimator != null) return"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/DrawerController.kt",
+    "old": "                                if (isVisible && !isPulling && progressAnimator == null &&\n                                    behavior.state == BottomSheetBehavior.STATE_SETTLING &&\n                                    !Animations.enabled(viewModel.state.value.prefs)) {",
+    "new": "                                val idle = isVisible && !isPulling && progressAnimator == null\n                                val settling = behavior.state == BottomSheetBehavior.STATE_SETTLING\n                                if (idle && settling && !Animations.enabled(viewModel.state.value.prefs)) {"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/settings/SettingsCatalogue.kt",
+    "old": "                ).hiddenWhen { dependsOn(R.string.drawer_style, it.drawerStyle == DrawerStyle.VERTICAL_LIST) },\n                // The list style always shows its labels, and has no grid rows.\n                *labelOverrideItems(context, viewModel, actions, LabelContext.DRAWER) {\n                    needsOn(\n                        R.string.drawer_labels, !it.drawerLabels && it.drawerStyle != DrawerStyle.VERTICAL_LIST\n                    )\n                }.toTypedArray(),\n                evenRowsItem(viewModel, LabelContext.DRAWER) {",
+    "new": "                ).hiddenWhen { dependsOn(R.string.drawer_style, it.drawerStyle == DrawerStyle.VERTICAL_LIST) }\n            ) +\n                // The list style always shows its labels, and has no grid rows.\n                labelOverrideItems(context, viewModel, actions, LabelContext.DRAWER) {\n                    needsOn(\n                        R.string.drawer_labels, !it.drawerLabels && it.drawerStyle != DrawerStyle.VERTICAL_LIST\n                    )\n                } + listOf(\n                evenRowsItem(viewModel, LabelContext.DRAWER) {"
+  }
+]
