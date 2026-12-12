@@ -1,0 +1,47 @@
+[
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/Animations.kt",
+    "old": "// The system's \"Remove animations\" (animator scale 0) turns them off too, as\n// in Launcher3 (#555): an animator would only jump to its end then, but\n// scroller-driven motion (page flips, smooth scrolls) ignores the scale and\n// would play on, so every site asks here. Other scales reach the animators\n// by themselves; timing the launcher keeps on its own clock reads\n// [systemScale].",
+    "new": "// Oilnova keeps animation preferences independent of the system switch.\n// Framework animators still obey Android's duration scale; [systemScale]\n// reports that scale for callers synchronizing with Android."
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/Animations.kt",
+    "old": "!prefs.disableAnimations && ValueAnimator.areAnimatorsEnabled()",
+    "new": "!prefs.disableAnimations"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/Animations.kt",
+    "old": "(!prefs.disableAnimations || prefs.minimalAnimations) && ValueAnimator.areAnimatorsEnabled()",
+    "new": "!prefs.disableAnimations || prefs.minimalAnimations"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/settings/SettingsCatalogue.kt",
+    "old": "    // The phone's own animations are off (#555): the launcher's are too,\n    // whatever its switch says, and a row that only times or styles them\n    // says why it does nothing. Read at each bind; the page binds again\n    // on every return to it. With the launcher's switch on as well, the\n    // row waits on that switch instead.\n    private val phoneAnimationsOff: (LauncherPrefs) -> Int? = {\n        R.string.needs_phone_animations.takeIf { _ ->\n            !it.disableAnimations && !android.animation.ValueAnimator.areAnimatorsEnabled()\n        }\n    }\n\n",
+    "new": ""
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/settings/SettingsCatalogue.kt",
+    "old": ").waitsOn(R.string.disable_animations, noAnimations).blockedWhen(phoneAnimationsOff)",
+    "new": ").waitsOn(R.string.disable_animations, noAnimations)"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/settings/SettingsCatalogue.kt",
+    "old": "                // The switch first, with what it turns off right under it:\n                // none of the three does anything while animations are off.\n                // With the phone's animations off, the scroll effect still\n                // plays under the finger (Animations.pageEffects); the\n                // speed and the app animation do nothing, and say so.",
+    "new": "                // Animation options are gated by Oilnova's own switch only."
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/settings/SettingsCatalogue.kt",
+    "old": ") { viewModel.set(Pref.animationSpeed, it) }.waitsOn(R.string.disable_animations, noAnimations)\n                    .blockedWhen(phoneAnimationsOff),",
+    "new": ") { viewModel.set(Pref.animationSpeed, it) }.waitsOn(R.string.disable_animations, noAnimations),"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/settings/SettingsCatalogue.kt",
+    "old": ") { viewModel.set(Pref.launchAnimation, it) }.waitsOn(R.string.disable_animations, noAnimations)\n                    .blockedWhen(phoneAnimationsOff),",
+    "new": ") { viewModel.set(Pref.launchAnimation, it) }.waitsOn(R.string.disable_animations, noAnimations),"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/settings/SettingsCatalogue.kt",
+    "old": ".blockedWhen { animationsOff(it) ?: phoneAnimationsOff(it) },",
+    "new": ".blockedWhen(animationsOff),"
+  }
+]
