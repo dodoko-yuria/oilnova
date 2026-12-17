@@ -1,0 +1,77 @@
+[
+  {
+    "path": "app/src/main/java/com/supernova/launcher/search/SearchProvider.kt",
+    "old": "    data class Web(val query: String, val provider: WebEngine) : SearchResult()",
+    "new": "    data class Link(val url: String, val handlers: List<LinkHandler>) : SearchResult()\n\n    data class Web(val query: String, val provider: WebEngine) : SearchResult()"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/search/SearchProvider.kt",
+    "old": "class MathSearchProvider : SearchProvider {",
+    "new": "// An explicit activity keeps the user's choice intact when opening an App Link.\ndata class LinkHandler(\n    val packageName: String,\n    val className: String,\n    val label: String,\n    val icon: android.graphics.drawable.Drawable?\n)\n\n// Only a complete HTTP(S) address is treated as a link. Keep the original\n// path, query and fragment for the receiving app.\nobject SearchLink {\n    fun parse(query: String): String? {\n        val value = query.trim()\n        if (value.any { it.isWhitespace() || it.isISOControl() }) return null\n        val uri = runCatching { java.net.URI(value) }.getOrNull() ?: return null\n        if (!uri.scheme.equals(\"https\", true) && !uri.scheme.equals(\"http\", true)) return null\n        if (uri.host.isNullOrEmpty() || uri.rawUserInfo != null) return null\n        return value\n    }\n}\n\n// PackageManager calls and icon loading run in the orchestrator's async tier.\nclass LinkSearchProvider(private val context: android.content.Context) : SearchProvider {\n    override val id: String = \"links\"\n\n    @Suppress(\"DEPRECATION\")\n    override fun search(query: String): List<SearchResult> {\n        val url = SearchLink.parse(query) ?: return emptyList()\n        val pm = context.packageManager\n        fun intent(address: String) = android.content.Intent(\n            android.content.Intent.ACTION_VIEW, android.net.Uri.parse(address).normalizeScheme()\n        ).addCategory(android.content.Intent.CATEGORY_BROWSABLE)\n        val flags = android.content.pm.PackageManager.MATCH_DEFAULT_ONLY or\n            android.content.pm.PackageManager.MATCH_ALL\n        val matches = pm.queryIntentActivities(intent(url), flags)\n        // Generic web handlers follow specialized handlers. This is a\n        // best-effort classification using a reserved, non-resolving host.\n        val scheme = java.net.URI(url).scheme.lowercase()\n        val browsers = pm.queryIntentActivities(intent(\"$scheme://example.invalid/\"), flags)\n            .mapTo(HashSet()) { it.activityInfo.packageName }\n        val handlers = matches.asSequence()\n            .filter { it.activityInfo.exported && it.activityInfo.packageName != context.packageName }\n            .sortedBy { it.activityInfo.packageName in browsers }\n            .distinctBy { it.activityInfo.packageName }\n            .mapNotNull { match ->\n                val activity = match.activityInfo\n                runCatching {\n                    LinkHandler(\n                        activity.packageName, activity.name,\n                        match.loadLabel(pm)?.toString() ?: activity.packageName,\n                        match.loadIcon(pm)\n                    )\n                }.getOrNull()\n            }.toList()\n        return listOf(SearchResult.Link(url, handlers))\n    }\n}\n\nclass MathSearchProvider : SearchProvider {"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/search/SearchOrchestrator.kt",
+    "old": "        is SearchResult.Web -> 6",
+    "new": "        is SearchResult.Link -> 1\n        is SearchResult.Web -> 6"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/SearchController.kt",
+    "old": "import com.supernova.launcher.search.MathSearchProvider",
+    "new": "import com.supernova.launcher.search.LinkSearchProvider\nimport com.supernova.launcher.search.SearchLink\nimport com.supernova.launcher.search.MathSearchProvider"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/SearchController.kt",
+    "old": "        val async = listOf(\n            ShortcutSearchProvider(",
+    "new": "        val async = listOf(\n            LinkSearchProvider(context.applicationContext),\n            ShortcutSearchProvider("
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/SearchController.kt",
+    "old": "        if (query.isEmpty()) return\n        when (val first = SearchResult.firstOpenable(surface.lastResults)) {",
+    "new": "        if (query.isEmpty()) return\n        SearchLink.parse(query)?.let { url ->\n            if (onOpenUri(android.net.Uri.parse(url).normalizeScheme().toString(), null)) surface.dismiss()\n            return\n        }\n        when (val first = SearchResult.firstOpenable(surface.lastResults)) {"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/SearchController.kt",
+    "old": "        onCopyCalculation = ::copyToClipboard,",
+    "new": "        onLink = { url, handler ->\n            val context = binding.root.context\n            if (handler == null) {\n                if (onOpenUri(android.net.Uri.parse(url).normalizeScheme().toString(), null)) surface.dismiss()\n            } else {\n                val intent = Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url).normalizeScheme())\n                    .addCategory(Intent.CATEGORY_BROWSABLE)\n                    .setClassName(handler.packageName, handler.className)\n                val opened = runCatching { context.startActivity(intent) }.isSuccess\n                if (opened) surface.dismiss()\n                else Toast.makeText(context, R.string.launch_failed, Toast.LENGTH_SHORT).show()\n            }\n        },\n        onCopyCalculation = ::copyToClipboard,"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/SearchResultsAdapter.kt",
+    "old": "        val onClearRecents: () -> Unit = {}",
+    "new": "        val onClearRecents: () -> Unit = {},\n        val onLink: (String, com.supernova.launcher.search.LinkHandler?) -> Unit = { _, _ -> }"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/SearchResultsAdapter.kt",
+    "old": "            is SearchResult.Web -> \"web\"",
+    "new": "            is SearchResult.Link -> \"link/${result.url}\"\n            is SearchResult.Web -> \"web\""
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/SearchResultsAdapter.kt",
+    "old": "        results.filterIsInstance<SearchResult.Calculation>().mapTo(rows) { Row.Result(it) }",
+    "new": "        results.filterIsInstance<SearchResult.Link>().mapTo(rows) { Row.Result(it) }\n        results.filterIsInstance<SearchResult.Calculation>().mapTo(rows) { Row.Result(it) }"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/SearchResultsAdapter.kt",
+    "old": "                is SearchResult.Web -> (holder as RowHolder).bindWeb(result)",
+    "new": "                is SearchResult.Link -> (holder as RowHolder).bindLink(result)\n                is SearchResult.Web -> (holder as RowHolder).bindWeb(result)"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/SearchResultsAdapter.kt",
+    "old": "        fun bindWeb(web: SearchResult.Web) {",
+    "new": "        fun bindLink(link: SearchResult.Link) {\n            reset()\n            val context = binding.root.context\n            binding.resultIcon.setImageResource(R.drawable.ic_search)\n            tintIcon()\n            binding.resultLabel.text = link.url\n            binding.root.contentDescription = link.url\n            binding.root.setOnClickListener { callbacks.onLink(link.url, null) }\n\n            // The recycled row's action views are removed by reset().\n            // A scrollable strip leaves room for the URL even with many apps.\n            if (link.handlers.isEmpty()) return\n            val density = context.resources.displayMetrics.density\n            val size = (48 * density).roundToInt()\n            val maxWidth = (context.resources.displayMetrics.widthPixels * 0.42f).roundToInt()\n                .coerceAtLeast(size)\n            val strip = android.widget.HorizontalScrollView(context).apply {\n                tag = ACTION_TAG\n                isHorizontalScrollBarEnabled = false\n                isFillViewport = false\n                isFocusable = false\n            }\n            val items = android.widget.LinearLayout(context).apply {\n                orientation = android.widget.LinearLayout.HORIZONTAL\n            }\n            link.handlers.forEach { handler ->\n                val button = android.widget.ImageButton(context).apply {\n                    background = PressScale.borderlessRipple(context)\n                    scaleType = android.widget.ImageView.ScaleType.FIT_CENTER\n                    val pad = (8 * density).roundToInt()\n                    setPadding(pad, pad, pad, pad)\n                    val icon = handler.icon\n                    setImageDrawable(icon?.constantState?.newDrawable(resources)?.mutate() ?: icon)\n                    contentDescription = context.getString(R.string.oilnova_open_link_with, handler.label)\n                    setOnClickListener { callbacks.onLink(link.url, handler) }\n                }\n                items.addView(button, android.widget.LinearLayout.LayoutParams(size, size))\n            }\n            strip.addView(items)\n            (binding.root as ViewGroup).addView(\n                strip, android.widget.LinearLayout.LayoutParams(minOf(size * link.handlers.size, maxWidth), size)\n            )\n        }\n\n        fun bindWeb(web: SearchResult.Web) {"
+  },
+  {
+    "path": "app/src/main/res/values/strings.xml",
+    "old": "</resources>",
+    "new": "    <string name=\"oilnova_open_link_with\">Open link with %1$s</string>\n</resources>"
+  },
+  {
+    "path": "app/src/test/java/com/supernova/launcher/search/WebSearchProviderTest.kt",
+    "old": "class WebSearchProviderTest {",
+    "new": "class SearchLinkTest {\n    @Test\n    fun acceptsCompleteWebLinks() {\n        val url = \"https://www.youtube.com/watch?v=abc&x=1#t\"\n        assertEquals(url, SearchLink.parse(\"  $url  \"))\n        assertEquals(\"http://example.org\", SearchLink.parse(\"http://example.org\"))\n        assertEquals(\"HTTPS://example.org/path\", SearchLink.parse(\"HTTPS://example.org/path\"))\n    }\n\n    @Test\n    fun rejectsTextAndOtherSchemes() {\n        listOf(\"\", \"hello world\", \"example.org\", \"https://\", \"https://example.org/a b\",\n            \"file:///tmp/test\", \"javascript:alert(1)\", \"https://user@example.org\").forEach {\n            assertEquals(null, SearchLink.parse(it))\n        }\n    }\n}\n\nclass WebSearchProviderTest {"
+  },
+  {
+    "path": "app/src/main/res/values-ru/strings.xml",
+    "old": "</resources>",
+    "new": "    <string name=\"oilnova_open_link_with\">Открыть ссылку через %1$s</string>\n</resources>"
+  }
+]
