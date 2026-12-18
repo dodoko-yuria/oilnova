@@ -1,0 +1,22 @@
+[
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/SearchResultsAdapter.kt",
+    "old": "        fun bindLink(link: SearchResult.Link) {\n            reset()\n            binding.resultIcon.setImageResource(R.drawable.ic_search)\n            tintIcon()\n            binding.resultLabel.text = link.url\n            binding.root.contentDescription = link.url\n            binding.root.setOnClickListener { callbacks.onLink(link.url, null) }\n            if (link.handlers.isNotEmpty()) {\n                val strip = linkHandlerStrip(binding.root.context, link, callbacks.onLink)\n                val width = minOf(\n                    binding.root.context.dp(LINK_MAX_STRIP_DP),\n                    binding.root.context.dp(LINK_HANDLER_SIZE_DP) * link.handlers.size\n                )\n                (binding.root as ViewGroup).addView(\n                    strip, android.widget.LinearLayout.LayoutParams(width, ViewGroup.LayoutParams.WRAP_CONTENT)\n                )\n            }\n        }\n",
+    "new": "        fun bindLink(link: SearchResult.Link) {\n            reset()\n            val first = link.handlers.firstOrNull()\n            if (first?.icon != null) {\n                val icon = first.icon\n                binding.resultIcon.setImageDrawable(icon.constantState?.newDrawable(binding.root.resources)?.mutate() ?: icon)\n                binding.resultIcon.contentDescription = first.label\n                binding.resultIcon.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO\n                binding.resultIcon.setOnClickListener { callbacks.onLink(link.url, first) }\n            } else {\n                binding.resultIcon.setImageResource(R.drawable.ic_search)\n                tintIcon()\n            }\n            binding.resultLabel.text = link.url\n            binding.root.contentDescription = link.url\n            binding.root.setOnClickListener { callbacks.onLink(link.url, null) }\n            val remaining = link.handlers.drop(1)\n            if (remaining.isNotEmpty()) {\n                val strip = linkHandlerStrip(binding.root.context, link.url, remaining, callbacks.onLink)\n                val width = minOf(\n                    binding.root.context.dp(LINK_MAX_STRIP_DP),\n                    binding.root.context.dp(LINK_HANDLER_SIZE_DP) * remaining.size\n                )\n                (binding.root as ViewGroup).addView(\n                    strip, android.widget.LinearLayout.LayoutParams(width, ViewGroup.LayoutParams.WRAP_CONTENT)\n                )\n            }\n        }\n"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/SearchResultsAdapter.kt",
+    "old": "    link: SearchResult.Link,\n    onLink: (String, com.supernova.launcher.search.LinkHandler?) -> Unit\n): android.widget.LinearLayout {",
+    "new": "    url: String,\n    handlers: List<com.supernova.launcher.search.LinkHandler>,\n    onLink: (String, com.supernova.launcher.search.LinkHandler?) -> Unit\n): android.widget.LinearLayout {"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/SearchResultsAdapter.kt",
+    "old": "    val handlers = link.handlers.drop(1)\n    val size = minOf(context.dp(LINK_HANDLER_SIZE_DP), context.dp(LINK_MAX_STRIP_DP) / handlers.size)",
+    "new": "    if (handlers.isEmpty()) return items\n    val size = minOf(context.dp(LINK_HANDLER_SIZE_DP), context.dp(LINK_MAX_STRIP_DP) / handlers.size).coerceAtLeast(1)"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/SearchResultsAdapter.kt",
+    "old": "            setOnClickListener { onLink(link.url, handler) }",
+    "new": "            setOnClickListener { onLink(url, handler) }"
+  }
+]
