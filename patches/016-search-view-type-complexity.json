@@ -1,0 +1,7 @@
+[
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/SearchResultsAdapter.kt",
+    "old": "        is Row.Result -> when (row.result) {\n            is SearchResult.Calculation -> TYPE_CALC\n            is SearchResult.Card -> TYPE_CARD\n            else -> TYPE_ROW\n        }\n    }\n\n    private fun fullWidth(view: View): View = view.apply {",
+    "new": "        is Row.Result -> resultViewType(row.result)\n    }\n\n    private fun resultViewType(result: SearchResult): Int = when (result) {\n        is SearchResult.Calculation -> TYPE_CALC\n        is SearchResult.Card -> TYPE_CARD\n        else -> TYPE_ROW\n    }\n\n    private fun fullWidth(view: View): View = view.apply {"
+  }
+]
