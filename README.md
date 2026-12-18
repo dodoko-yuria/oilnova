@@ -21,7 +21,9 @@ Independent source patchset for [Kilonova](https://github.com/bezeza/Kilonova), 
 - **009 Stable navigation insets:** keep the navigation bar's reserved geometry during unlock and temporary hiding so desktop icons and dock do not jump. Preserve status-bar visibility, wallpaper, keyboard inset dispatch and the original window styling.
 
 - **012 Search links:** recognize HTTP(S) links in search. The link itself uses Android's normal resolver.
-- **013 Link handlers:** show all matching installed apps under Search with, wrapping onto additional rows as needed.
+- **013 Link handlers:** show all matching installed apps under Search with.
+- **014 Style back button:** return from Style to the Settings list using the toolbar arrow.
+- **015 Link icon appearance:** use the launcher’s icon shape and scroll the handler row horizontally.
 
 ## Build
 

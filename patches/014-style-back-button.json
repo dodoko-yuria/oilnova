@@ -1,0 +1,42 @@
+[
+  {
+    "path": "app/src/main/java/com/supernova/launcher/SettingsActivity.kt",
+    "old": "    // The Style tab was opened from its row in the Settings list, so Back\n    // returns there rather than closing Settings.\n    private var styleFromList = false\n",
+    "new": ""
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/SettingsActivity.kt",
+    "old": "styleReturnsToSettings(viewModel.state.value.prefs) && currentSection == null",
+    "new": "styleReturnsToSettings() && currentSection == null"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/SettingsActivity.kt",
+    "old": "                                styleFromList = true\n                                render()",
+    "new": "                                render()"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/SettingsActivity.kt",
+    "old": "    private fun styleReturnsToSettings(prefs: LauncherPrefs): Boolean =\n        currentTab == Tab.STYLE && (styleFromList || prefs.labsHideSettingsTabs)",
+    "new": "    private fun styleReturnsToSettings(): Boolean = currentTab == Tab.STYLE"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/SettingsActivity.kt",
+    "old": "currentSection != null || searchActive || styleReturnsToSettings(prefs)",
+    "new": "currentSection != null || searchActive || styleReturnsToSettings()"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/SettingsActivity.kt",
+    "old": "        binding.rootTitle.isVisible = root\n        binding.rootTitle.setText(if (currentTab == Tab.STYLE) R.string.style_tab else R.string.settings)\n        binding.rootSearch.isVisible = root\n        binding.settingsToolbar.isVisible = !root",
+    "new": "        val styleRoot = root && currentTab == Tab.STYLE\n        binding.rootTitle.isVisible = root && !styleRoot\n        binding.rootTitle.setText(R.string.settings)\n        binding.rootSearch.isVisible = root\n        binding.settingsToolbar.isVisible = !root || styleRoot\n        binding.settingsSearchButton.isVisible = !styleRoot\n        if (styleRoot) binding.settingsTitle.setText(R.string.style_tab)"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/SettingsActivity.kt",
+    "old": "        binding.backButton.setOnClickListener {\n            if (searchActive || currentSection != null) navigateBack() else finish()\n        }",
+    "new": "        binding.backButton.setOnClickListener {\n            if (searchActive || currentSection != null || styleReturnsToSettings()) navigateBack() else finish()\n        }"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/SettingsActivity.kt",
+    "old": "    private fun selectTab(tab: Tab) {\n        styleFromList = false\n        if (tab == currentTab) return",
+    "new": "    private fun selectTab(tab: Tab) {\n        if (tab == currentTab) return"
+  }
+]
