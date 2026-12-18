@@ -20,7 +20,10 @@ Independent source patchset for [Kilonova](https://github.com/bezeza/Kilonova), 
 
 - **009 Stable navigation insets:** keep the navigation bar's reserved geometry during unlock and temporary hiding so desktop icons and dock do not jump. Preserve status-bar visibility, wallpaper, keyboard inset dispatch and the original window styling.
 
-- **012 Search links:** recognize HTTP(S) links in search and offer installed handlers as tappable icons. The link itself uses Android's normal resolver.\n\n## Build
+- **012 Search links:** recognize HTTP(S) links in search. The link itself uses Android's normal resolver.
+- **013 Link handlers:** show all matching installed apps under Search with, wrapping onto additional rows as needed.
+
+## Build
 
 The initial baseline is pinned to Kilonova `v0.3.5-fork.1.1` (commit `2b8a78f16771bc6cca0992d69d1c30ee10c4d00d`). Changes are validated against exact source anchors. GitHub Actions runs unit tests and the release build on pushes to main, signs and verifies the APK, and publishes it alongside corresponding source via Releases. Version code is 10000 + run number to avoid downgrading earlier Oilnova builds.
 
