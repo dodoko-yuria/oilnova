@@ -1,0 +1,62 @@
+[
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/SearchResultsAdapter.kt",
+    "old": "        data class LinkHandlers(val link: SearchResult.Link) : Row\n",
+    "new": ""
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/SearchResultsAdapter.kt",
+    "old": "        is Row.LinkHandlers -> \"link-handlers/${row.link.url}\"\n",
+    "new": ""
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/SearchResultsAdapter.kt",
+    "old": "        val link = results.filterIsInstance<SearchResult.Link>().firstOrNull()\n        val hasProviders = SearchMarks.hasProviders(prefs)\n        val linkHandlers = link?.takeIf { it.handlers.isNotEmpty() }\n        if (hasProviders || linkHandlers != null) {\n            if (!hasProviders || prefs.searchWebProvider != com.supernova.launcher.search.WebProvider.GOOGLE) {\n                rows.addAll(webRows)\n            }\n            rows.add(Row.Header(R.string.search_with))\n            linkHandlers?.let { rows.add(Row.LinkHandlers(it)) }\n            if (hasProviders) rows.add(Row.ProviderIcons(query))\n        } else {\n            rows.addAll(webRows)\n        }",
+    "new": "        if (SearchMarks.hasProviders(prefs)) {\n            if (prefs.searchWebProvider != com.supernova.launcher.search.WebProvider.GOOGLE) rows.addAll(webRows)\n            rows.add(Row.Header(R.string.search_with))\n            rows.add(Row.ProviderIcons(query))\n        } else {\n            rows.addAll(webRows)\n        }"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/SearchResultsAdapter.kt",
+    "old": "        is Row.LinkHandlers -> TYPE_LINK_HANDLERS\n",
+    "new": ""
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/SearchResultsAdapter.kt",
+    "old": "            TYPE_LINK_HANDLERS -> LinkHandlersHolder(\n                fullWidth(android.widget.HorizontalScrollView(parent.context)) as android.widget.HorizontalScrollView\n            )\n",
+    "new": ""
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/SearchResultsAdapter.kt",
+    "old": "            is Row.LinkHandlers -> (holder as LinkHandlersHolder).bind(row.link)\n",
+    "new": ""
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/SearchResultsAdapter.kt",
+    "old": "    private inner class LinkHandlersHolder(\n        private val scroll: android.widget.HorizontalScrollView\n    ) : RecyclerView.ViewHolder(scroll) {\n        private val items = android.widget.LinearLayout(scroll.context).apply {\n            orientation = android.widget.LinearLayout.HORIZONTAL\n        }\n        private var boundUrl: String? = null\n\n        init {\n            scroll.isHorizontalScrollBarEnabled = false\n            scroll.addView(items)\n        }\n\n        fun bind(link: SearchResult.Link) {\n            if (boundUrl != link.url) {\n                scroll.scrollTo(0, 0)\n                boundUrl = link.url\n            }\n            bindLinkHandlers(items, link, appCatalog::renderThemedDrawable, callbacks.onLink)\n        }\n    }\n\n",
+    "new": ""
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/SearchResultsAdapter.kt",
+    "old": "        const val TYPE_LINK_HANDLERS = 12\n",
+    "new": ""
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/SearchResultsAdapter.kt",
+    "old": "            binding.root.setOnClickListener { callbacks.onLink(link.url, null) }\n        }\n\n        fun bindWeb",
+    "new": "            binding.root.setOnClickListener { callbacks.onLink(link.url, null) }\n            if (link.handlers.isNotEmpty()) {\n                val strip = linkHandlerStrip(binding.root.context, link, callbacks.onLink)\n                val width = minOf(\n                    binding.root.context.dp(LINK_MAX_STRIP_DP),\n                    binding.root.context.dp(LINK_HANDLER_SIZE_DP) * link.handlers.size\n                )\n                (binding.root as ViewGroup).addView(\n                    strip, android.widget.LinearLayout.LayoutParams(width, ViewGroup.LayoutParams.WRAP_CONTENT)\n                )\n            }\n        }\n\n        fun bindWeb"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/SearchResultsAdapter.kt",
+    "old": "private fun bindLinkHandlers(\n    items: android.widget.LinearLayout,\n    link: SearchResult.Link,\n    renderIcon: (android.graphics.drawable.Drawable) -> android.graphics.drawable.Drawable?,\n    onLink: (String, com.supernova.launcher.search.LinkHandler?) -> Unit\n) {\n    val context = items.context\n    items.removeAllViews()\n    items.setPadding(\n        context.dp(LINK_SIDE_PADDING_DP), context.dp(LINK_VERTICAL_PADDING_DP),\n        context.dp(LINK_SIDE_PADDING_DP), context.dp(LINK_VERTICAL_PADDING_DP)\n    )\n    val size = context.dp(LINK_HANDLER_SIZE_DP)\n    val padding = context.dp(LINK_HANDLER_PADDING_DP)\n    link.handlers.forEach { handler ->\n        val button = android.widget.ImageButton(context).apply {\n            background = PressScale.borderlessRipple(context)\n            scaleType = android.widget.ImageView.ScaleType.FIT_CENTER\n            setPadding(padding, padding, padding, padding)\n            val icon = handler.icon\n            setImageDrawable(icon?.let { renderIcon(it) ?: it })\n            contentDescription = context.getString(R.string.oilnova_open_link_with, handler.label)\n            setOnClickListener { onLink(link.url, handler) }\n        }\n        items.addView(button, android.widget.LinearLayout.LayoutParams(size, size).apply {\n            marginEnd = context.dp(LINK_GAP_DP)\n        })\n    }\n}\n\nprivate const val LINK_HANDLER_SIZE_DP = 48\nprivate const val LINK_HANDLER_PADDING_DP = 8\nprivate const val LINK_SIDE_PADDING_DP = 12\nprivate const val LINK_VERTICAL_PADDING_DP = 4\nprivate const val LINK_GAP_DP = 8\n",
+    "new": "private fun linkHandlerStrip(\n    context: android.content.Context,\n    link: SearchResult.Link,\n    onLink: (String, com.supernova.launcher.search.LinkHandler?) -> Unit\n): android.widget.LinearLayout {\n    val items = android.widget.LinearLayout(context).apply {\n        tag = ACTION_TAG_LINK\n        orientation = android.widget.LinearLayout.HORIZONTAL\n    }\n    val handlers = link.handlers.drop(1)\n    val size = minOf(context.dp(LINK_HANDLER_SIZE_DP), context.dp(LINK_MAX_STRIP_DP) / handlers.size)\n    val padding = size / LINK_PADDING_DIVISOR\n    handlers.forEach { handler ->\n        val button = android.widget.ImageButton(context).apply {\n            background = PressScale.borderlessRipple(context)\n            scaleType = android.widget.ImageView.ScaleType.FIT_CENTER\n            imageTintList = null\n            setPadding(padding, padding, padding, padding)\n            val icon = handler.icon\n            setImageDrawable(icon?.constantState?.newDrawable(resources)?.mutate() ?: icon)\n            contentDescription = context.getString(R.string.oilnova_open_link_with, handler.label)\n            setOnClickListener { onLink(link.url, handler) }\n        }\n        items.addView(button, android.widget.LinearLayout.LayoutParams(size, context.dp(LINK_HANDLER_SIZE_DP)))\n    }\n    return items\n}\n\nprivate const val ACTION_TAG_LINK = \"link-actions\"\nprivate const val LINK_HANDLER_SIZE_DP = 48\nprivate const val LINK_MAX_STRIP_DP = 144\nprivate const val LINK_PADDING_DIVISOR = 6\n"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/SearchResultsAdapter.kt",
+    "old": "                if (root.getChildAt(index).tag == ACTION_TAG) root.removeViewAt(index)",
+    "new": "                val tag = root.getChildAt(index).tag\n                if (tag == ACTION_TAG || tag == ACTION_TAG_LINK) root.removeViewAt(index)"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/SearchResultsAdapter.kt",
+    "old": "            ImageViewCompat.setImageTintList(binding.resultIcon, null)\n            binding.resultLabel.setTextColor(textColor)",
+    "new": "            ImageViewCompat.setImageTintList(binding.resultIcon, null)\n            binding.resultIcon.setOnClickListener(null)\n            binding.resultIcon.isClickable = false\n            binding.resultIcon.isFocusable = false\n            binding.resultIcon.contentDescription = null\n            binding.resultIcon.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO\n            binding.root.contentDescription = null\n            binding.resultLabel.setTextColor(textColor)"
+  }
+]
