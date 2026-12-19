@@ -1,177 +1,172 @@
 [
   {
     "path": "app/src/main/java/com/supernova/launcher/data/Models.kt",
-    "old": "    val animationSpeed: AnimationSpeed = AnimationSpeed.RELAXED,",
-    "new": "    val animationSpeed: AnimationSpeed = AnimationSpeed.RELAXED,\n    val minimalAnimations: Boolean = false,"
+    "old": "    val disableAnimations: Boolean = true,\n    // Playback speed multiplier (ui/AnimationSpeed): RELAXED or FAST.\n    val animationSpeed: AnimationSpeed = AnimationSpeed.RELAXED,\n    // App-launch transition style (ui/LaunchAnimation name). REVEAL is the\n    // pre-phase-6 clip-reveal behavior; Adaptive icon is the default.\n    val launchAnimation: LaunchAnimation = LaunchAnimation.ADAPTIVE_ICON,\n",
+    "new": "    val disableAnimations: Boolean = true,\n    // Playback speed multiplier (ui/AnimationSpeed): RELAXED or FAST.\n    val animationSpeed: AnimationSpeed = AnimationSpeed.RELAXED,\n    val minimalAnimations: Boolean = false,\n    // App-launch transition style (ui/LaunchAnimation name). REVEAL is the\n    // pre-phase-6 clip-reveal behavior; Adaptive icon is the default.\n    val launchAnimation: LaunchAnimation = LaunchAnimation.ADAPTIVE_ICON,\n"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/data/Pref.kt",
-    "old": "    val disableAnimations = bool(\"disable_animations\")",
-    "new": "    val disableAnimations = bool(\"disable_animations\")\n    val minimalAnimations = bool(\"minimal_animations\")"
+    "old": "    val dropTargets = bool(\"drop_targets\")\n    val undoRemove = bool(\"undo_remove\")\n    val disableAnimations = bool(\"disable_animations\")\n    val animationSpeed = choice(\"animation_speed\", AnimationSpeed.entries)\n    val launchAnimation = choice(\"launch_animation\", LaunchAnimation.entries)\n    val hideStatusBar = bool(\"hide_status_bar\")\n",
+    "new": "    val dropTargets = bool(\"drop_targets\")\n    val undoRemove = bool(\"undo_remove\")\n    val disableAnimations = bool(\"disable_animations\")\n    val minimalAnimations = bool(\"minimal_animations\")\n    val animationSpeed = choice(\"animation_speed\", AnimationSpeed.entries)\n    val launchAnimation = choice(\"launch_animation\", LaunchAnimation.entries)\n    val hideStatusBar = bool(\"hide_status_bar\")\n"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/ui/Animations.kt",
-    "old": "    // Whether a jump to another page (home press, page action, desktop",
-    "new": "    // Minimal mode keeps only icon press feedback, not screen transitions.\n    fun iconDuration(prefs: LauncherPrefs, baseMs: Long): Long =\n        if ((!prefs.disableAnimations || prefs.minimalAnimations) && ValueAnimator.areAnimatorsEnabled()) {\n            (baseMs * prefs.animationSpeed.factor).toLong().coerceAtLeast(0L)\n        } else 0L\n\n    // Whether a jump to another page (home press, page action, desktop"
+    "old": "    // Scales a base duration by the animation-speed preference.\n    fun duration(prefs: LauncherPrefs, baseMs: Long): Long =\n        (baseMs * factor(prefs)).toLong().coerceAtLeast(0L)\n\n    // Whether a jump to another page (home press, page action, desktop\n    // previews, a drag's edge flip) or a list's paging scrolls there or lands\n",
+    "new": "    // Scales a base duration by the animation-speed preference.\n    fun duration(prefs: LauncherPrefs, baseMs: Long): Long =\n        (baseMs * factor(prefs)).toLong().coerceAtLeast(0L)\n\n    // Minimal mode keeps only icon press feedback, not screen transitions.\n    fun iconDuration(prefs: LauncherPrefs, baseMs: Long): Long =\n        if ((!prefs.disableAnimations || prefs.minimalAnimations) && ValueAnimator.areAnimatorsEnabled()) {\n            (baseMs * prefs.animationSpeed.factor).toLong().coerceAtLeast(0L)\n        } else 0L\n\n    // Whether a jump to another page (home press, page action, desktop\n    // previews, a drag's edge flip) or a list's paging scrolls there or lands\n"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/ui/PressScale.kt",
-    "old": "                val ms = if (prefs == null) 0L else Animations.duration(prefs, if (inward) inMs else outMs)",
-    "new": "                val base = if (inward) inMs else outMs\n                val ms = when {\n                    prefs == null -> 0L\n                    isIcon -> Animations.iconDuration(prefs, base)\n                    else -> Animations.duration(prefs, base)\n                }"
+    "old": "            override fun start() {\n                if (!inward && !pushed) return\n                val prefs = view.context.appGraph.preferences.latest\n                val ms = if (prefs == null) 0L else Animations.duration(prefs, if (inward) inMs else outMs)\n                pushed = inward && ms > 0L\n                if (ms > 0L) {\n                    setFloatValues(view.scaleX, if (inward) depth else 1f)\n",
+    "new": "            override fun start() {\n                if (!inward && !pushed) return\n                val prefs = view.context.appGraph.preferences.latest\n                val base = if (inward) inMs else outMs\n                val ms = when {\n                    prefs == null -> 0L\n                    isIcon -> Animations.iconDuration(prefs, base)\n                    else -> Animations.duration(prefs, base)\n                }\n                pushed = inward && ms > 0L\n                if (ms > 0L) {\n                    setFloatValues(view.scaleX, if (inward) depth else 1f)\n"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/ui/settings/SettingsCatalogue.kt",
-    "old": "                    set = { viewModel.set(Pref.disableAnimations, it) }\n                ),\n                rows.choice(",
-    "new": "                    set = { viewModel.set(Pref.disableAnimations, it) }\n                ),\n                SettingItem.Toggle(\n                    R.string.oilnova_minimal_animations,\n                    get = { it.minimalAnimations },\n                    set = { viewModel.set(Pref.minimalAnimations, it) },\n                    subtitle = R.string.oilnova_minimal_animations_summary\n                ).waitsOn(R.string.disable_animations) { !it.disableAnimations }.nested(),\n                rows.choice("
+    "old": "                    get = { it.disableAnimations },\n                    set = { viewModel.set(Pref.disableAnimations, it) }\n                ),\n                rows.choice(\n                    R.string.animation_speed, com.supernova.launcher.ui.AnimationSpeed.entries,\n                    { it.animationSpeed }, { EnumLabels.of(it) }\n",
+    "new": "                    get = { it.disableAnimations },\n                    set = { viewModel.set(Pref.disableAnimations, it) }\n                ),\n                SettingItem.Toggle(\n                    R.string.oilnova_minimal_animations,\n                    get = { it.minimalAnimations },\n                    set = { viewModel.set(Pref.minimalAnimations, it) },\n                    subtitle = R.string.oilnova_minimal_animations_summary\n                ).waitsOn(R.string.disable_animations) { !it.disableAnimations }.nested(),\n                rows.choice(\n                    R.string.animation_speed, com.supernova.launcher.ui.AnimationSpeed.entries,\n                    { it.animationSpeed }, { EnumLabels.of(it) }\n"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/ui/DrawerController.kt",
-    "old": "    private var progressAnimator: android.animation.ValueAnimator? = null",
-    "new": "    private var progressAnimator: android.animation.ValueAnimator? = null\n    private var instantDismissPosted = false"
+    "old": "    // DrawerOpenCurve.\n    private var progress = 0f\n    private var progressAnimator: android.animation.ValueAnimator? = null\n    // Last progress the desktop and scrim were drawn at, so a park from an\n    // already-closed state leaves views something else may be animating alone.\n    private var homeProgress = -1f\n",
+    "new": "    // DrawerOpenCurve.\n    private var progress = 0f\n    private var progressAnimator: android.animation.ValueAnimator? = null\n    private var instantDismissPosted = false\n    // Last progress the desktop and scrim were drawn at, so a park from an\n    // already-closed state leaves views something else may be animating alone.\n    private var homeProgress = -1f\n"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/ui/DrawerController.kt",
-    "old": "                if (state == BottomSheetBehavior.STATE_SETTLING && open < progress) onOpenStateChanged?.invoke(false)",
-    "new": "                if (state == BottomSheetBehavior.STATE_SETTLING && open < progress) {\n                    if (!Animations.enabled(viewModel.state.value.prefs)) {\n                        if (!instantDismissPosted) {\n                            instantDismissPosted = true\n                            // Leave Material's settle callback before parking the sheet.\n                            bottomSheet.post {\n                                instantDismissPosted = false\n                                if (isVisible && !isPulling && progressAnimator == null &&\n                                    behavior.state == BottomSheetBehavior.STATE_SETTLING &&\n                                    !Animations.enabled(viewModel.state.value.prefs)) {\n                                    hide(instant = true)\n                                }\n                            }\n                        }\n                        return\n                    }\n                    onOpenStateChanged?.invoke(false)\n                }"
+    "old": "                val open = slideOffset.coerceIn(0f, 1f)\n                // Let go and on its way down. One that comes back up says\n                // so as it settles open (STATE_EXPANDED).\n                if (state == BottomSheetBehavior.STATE_SETTLING && open < progress) onOpenStateChanged?.invoke(false)\n                if (transition == DrawerTransition.SLIDE_UP) {\n                    setProgress(open, translate = false)\n                } else {\n",
+    "new": "                val open = slideOffset.coerceIn(0f, 1f)\n                // Let go and on its way down. One that comes back up says\n                // so as it settles open (STATE_EXPANDED).\n                if (state == BottomSheetBehavior.STATE_SETTLING && open < progress) {\n                    if (!Animations.enabled(viewModel.state.value.prefs)) {\n                        if (!instantDismissPosted) {\n                            instantDismissPosted = true\n                            // Leave Material's settle callback before parking the sheet.\n                            bottomSheet.post {\n                                instantDismissPosted = false\n                                if (isVisible && !isPulling && progressAnimator == null &&\n                                    behavior.state == BottomSheetBehavior.STATE_SETTLING &&\n                                    !Animations.enabled(viewModel.state.value.prefs)) {\n                                    hide(instant = true)\n                                }\n                            }\n                        }\n                        return\n                    }\n                    onOpenStateChanged?.invoke(false)\n                }\n                if (transition == DrawerTransition.SLIDE_UP) {\n                    setProgress(open, translate = false)\n                } else {\n"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/ui/DrawerController.kt",
-    "old": "                instant -> 0L\n                settle != null -> settle.durationMs",
-    "new": "                instant || !Animations.enabled(prefs) -> 0L\n                settle != null -> settle.durationMs"
+    "old": "        val nominal = Animations.duration(prefs, SwipeSettle.NOMINAL_MS)\n        if (open) {\n            val settle = SwipeSettle.of(sheet.translationY, -velocityY, nominal)\n            animateProgress(1f, settle.durationMs, settle) { focusOnOpen(prefs, forSearch = false) }\n            onOpenStateChanged?.invoke(true)\n        } else {\n            slideOut(prefs, settle = SwipeSettle.of(height - sheet.translationY, velocityY, nominal))\n",
+    "new": "        val nominal = Animations.duration(prefs, SwipeSettle.NOMINAL_MS)\n        if (open) {\n            val settle = SwipeSettle.of(sheet.translationY, -velocityY, nominal)\n            animateProgress(1f, if (Animations.enabled(prefs)) settle.durationMs else 0L, settle) {\n                focusOnOpen(prefs, forSearch = false)\n            }\n            onOpenStateChanged?.invoke(true)\n        } else {\n            slideOut(prefs, settle = SwipeSettle.of(height - sheet.translationY, velocityY, nominal))\n"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/ui/DrawerController.kt",
-    "old": "        if (open) {\n            val settle = SwipeSettle.of(sheet.translationY, -velocityY, nominal)\n            animateProgress(1f, settle.durationMs, settle) { focusOnOpen(prefs, forSearch = false) }",
-    "new": "        if (open) {\n            val settle = SwipeSettle.of(sheet.translationY, -velocityY, nominal)\n            animateProgress(1f, if (Animations.enabled(prefs)) settle.durationMs else 0L, settle) {\n                focusOnOpen(prefs, forSearch = false)\n            }"
+    "old": "        animateProgress(\n            0f,\n            when {\n                instant -> 0L\n                settle != null -> settle.durationMs\n                else -> Animations.duration(prefs, DrawerOpenCurve.SLIDE_CLOSE_MS)\n            },\n",
+    "new": "        animateProgress(\n            0f,\n            when {\n                instant || !Animations.enabled(prefs) -> 0L\n                settle != null -> settle.durationMs\n                else -> Animations.duration(prefs, DrawerOpenCurve.SLIDE_CLOSE_MS)\n            },\n"
   },
   {
     "path": "app/src/main/res/values/strings.xml",
-    "old": "</resources>",
-    "new": "    <string name=\"oilnova_minimal_animations\">Minimal animations</string>\n    <string name=\"oilnova_minimal_animations_summary\">Keep only the icon scale feedback on press and release.</string>\n</resources>"
+    "old": "    <string name=\"merge_folder_title\">Merge %1$s into</string>\n    <string name=\"oilnova_drawer_edge_fade\">Fade list edges</string>\n    <string name=\"oilnova_drawer_edge_fade_summary\">Fade icons and search results near the top and bottom of the app drawer.</string>\n</resources>\n",
+    "new": "    <string name=\"merge_folder_title\">Merge %1$s into</string>\n    <string name=\"oilnova_drawer_edge_fade\">Fade list edges</string>\n    <string name=\"oilnova_drawer_edge_fade_summary\">Fade icons and search results near the top and bottom of the app drawer.</string>\n    <string name=\"oilnova_minimal_animations\">Minimal animations</string>\n    <string name=\"oilnova_minimal_animations_summary\">Keep only the icon scale feedback on press and release.</string>\n</resources>\n"
   },
   {
     "path": "app/src/main/res/values-ru/strings.xml",
-    "old": "</resources>",
-    "new": "    <string name=\"oilnova_minimal_animations\">Минимальные анимации</string>\n    <string name=\"oilnova_minimal_animations_summary\">Сохранять только сжатие значка при нажатии и восстановление размера при отпускании.</string>\n</resources>"
+    "old": "    <string name=\"merge_folder_title\">Объединить «%1$s» с</string>\n    <string name=\"oilnova_drawer_edge_fade\">Затемнение краёв списка</string>\n    <string name=\"oilnova_drawer_edge_fade_summary\">Плавное исчезновение значков у верхнего и нижнего края списка приложений и результатов поиска.</string>\n</resources>\n",
+    "new": "    <string name=\"merge_folder_title\">Объединить «%1$s» с</string>\n    <string name=\"oilnova_drawer_edge_fade\">Затемнение краёв списка</string>\n    <string name=\"oilnova_drawer_edge_fade_summary\">Плавное исчезновение значков у верхнего и нижнего края списка приложений и результатов поиска.</string>\n    <string name=\"oilnova_minimal_animations\">Минимальные анимации</string>\n    <string name=\"oilnova_minimal_animations_summary\">Сохранять только сжатие значка при нажатии и восстановление размера при отпускании.</string>\n</resources>\n"
   },
   {
     "path": "app/src/main/res/values-uk/strings.xml",
-    "old": "</resources>",
-    "new": "    <string name=\"oilnova_minimal_animations\">Мінімальні анімації</string>\n    <string name=\"oilnova_minimal_animations_summary\">Зберігати лише стискання значка при натисканні та відновлення розміру при відпусканні.</string>\n</resources>"
+    "old": "    <string name=\"merge_folder_title\">Об’єднати «%1$s» з</string>\n    <string name=\"oilnova_drawer_edge_fade\">Затемнення країв списку</string>\n    <string name=\"oilnova_drawer_edge_fade_summary\">Плавне зникнення значків біля верхнього й нижнього країв списку застосунків і результатів пошуку.</string>\n</resources>\n",
+    "new": "    <string name=\"merge_folder_title\">Об’єднати «%1$s» з</string>\n    <string name=\"oilnova_drawer_edge_fade\">Затемнення країв списку</string>\n    <string name=\"oilnova_drawer_edge_fade_summary\">Плавне зникнення значків біля верхнього й нижнього країв списку застосунків і результатів пошуку.</string>\n    <string name=\"oilnova_minimal_animations\">Мінімальні анімації</string>\n    <string name=\"oilnova_minimal_animations_summary\">Зберігати лише стискання значка при натисканні та відновлення розміру при відпусканні.</string>\n</resources>\n"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/ui/LiveDragController.kt",
-    "old": "            if (isWidgetPayload(payload)) 1f else DRAG_PICKUP_SCALE,",
-    "new": "            if (isWidgetPayload(payload) || prefs.disableAnimations) 1f else DRAG_PICKUP_SCALE,"
+    "old": "import com.supernova.launcher.data.ItemType\nimport com.supernova.launcher.data.LaunchableApp\nimport com.supernova.launcher.data.LauncherItem\nimport com.supernova.launcher.data.LauncherPrefs\nimport com.supernova.launcher.data.LauncherRepository\nimport com.supernova.launcher.data.SystemApps\n",
+    "new": "import com.supernova.launcher.data.ItemType\nimport com.supernova.launcher.data.LaunchableApp\nimport com.supernova.launcher.data.LauncherItem\nimport com.supernova.launcher.data.LauncherModel\nimport com.supernova.launcher.data.LauncherPrefs\nimport com.supernova.launcher.data.LauncherRepository\nimport com.supernova.launcher.data.SystemApps\n"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/LiveDragController.kt",
+    "old": "    private fun releaseDragWindow() {\n        val window = dragWindow ?: return\n        dragWindow = null\n        window.dismiss()\n    }\n\n    // Whether a gesture in this window is the engine's: an item armed in it,\n",
+    "new": "    private fun releaseDragWindow() {\n        val window = dragWindow ?: return\n        dragWindow = null\n        window.dismiss(animate = Animations.enabled(viewModel.state.value.prefs))\n    }\n\n    // Whether a gesture in this window is the engine's: an item armed in it,\n"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/LiveDragController.kt",
+    "old": "\n        dragLayer.begin(\n            picture.bitmap, grabX, grabY, lifted?.let(::roundedRect) ?: picture.source,\n            if (isWidgetPayload(payload)) 1f else DRAG_PICKUP_SCALE,\n            Animations.duration(prefs, DRAG_PICKUP_MS),\n            picture.outset\n        )\n",
+    "new": "\n        dragLayer.begin(\n            picture.bitmap, grabX, grabY, lifted?.let(::roundedRect) ?: picture.source,\n            if (isWidgetPayload(payload) || prefs.disableAnimations) 1f else DRAG_PICKUP_SCALE,\n            Animations.duration(prefs, DRAG_PICKUP_MS),\n            picture.outset\n        )\n"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/LiveDragController.kt",
+    "old": "        if (Animations.enabled(prefs)) {\n            icon.animate().scaleX(scale).scaleY(scale).setDuration(Animations.duration(prefs, DOCK_MERGE_MS)).start()\n        } else {\n            icon.scaleX = scale\n            icon.scaleY = scale\n        }\n    }\n\n",
+    "new": "        if (Animations.enabled(prefs)) {\n            icon.animate().scaleX(scale).scaleY(scale).setDuration(Animations.duration(prefs, DOCK_MERGE_MS)).start()\n        } else {\n            // The target stays at its real size in the instant mode.\n            icon.scaleX = 1f\n            icon.scaleY = 1f\n        }\n    }\n\n"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/LiveDragController.kt",
+    "old": "        val payload = activeDragPayload ?: return cancel()\n        val prefs = viewModel.state.value.prefs\n        val settleMs = Animations.duration(prefs, DRAG_SETTLE_MS)\n        val merge = target is DragTarget.Dock && dockMerge(target)\n        showDockMerge(null)\n        tileDockDim.show(false, viewModel.state.value.prefs) // Fork\n",
+    "new": "        val payload = activeDragPayload ?: return cancel()\n        val prefs = viewModel.state.value.prefs\n        val settleMs = Animations.duration(prefs, DRAG_SETTLE_MS)\n        val modelBefore = viewModel.state.value.model\n        val merge = target is DragTarget.Dock && dockMerge(target)\n        showDockMerge(null)\n        tileDockDim.show(false, viewModel.state.value.prefs) // Fork\n"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/LiveDragController.kt",
+    "old": "                if (host.handleDropToDock(payload, target.rank, merge)) {\n                    dropHaptic(landed = true)\n                    markSettling(payload)\n                    dragLayer.settle(dockIconRect(target.slot, prefs), settleMs) { finishDrag(accepted = true) }\n                    return\n                }\n            }\n",
+    "new": "                if (host.handleDropToDock(payload, target.rank, merge)) {\n                    dropHaptic(landed = true)\n                    markSettling(payload)\n                    settleAccepted(dockIconRect(target.slot, prefs), settleMs, payload, modelBefore, merge)\n                    return\n                }\n            }\n"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/LiveDragController.kt",
+    "old": "                    if (accepted) {\n                        dropHaptic(landed = true)\n                        markSettling(payload)\n                        dragLayer.settle(workspaceSettleRect(target.canvas, payload, p, prefs), settleMs) {\n                            finishDrag(accepted = true)\n                        }\n                        return\n                    }\n                }\n",
+    "new": "                    if (accepted) {\n                        dropHaptic(landed = true)\n                        markSettling(payload)\n                        settleAccepted(workspaceSettleRect(target.canvas, payload, p, prefs), settleMs, payload, modelBefore)\n                        return\n                    }\n                }\n"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/LiveDragController.kt",
+    "old": "            dragLayer.settle(RectF(home), settleMs) { finishDrag(accepted = false, flewBack = true) }\n        } else {\n            dragLayer.consume(rawX, rawY, settleMs) { finishDrag(accepted = false) }\n        }\n    }\n\n",
+    "new": "            dragLayer.settle(RectF(home), settleMs) { finishDrag(accepted = false, flewBack = true) }\n        } else {\n            dragLayer.consume(rawX, rawY, settleMs) { finishDrag(accepted = false) }\n        }\n    }\n\n    private fun settleAccepted(\n        target: RectF,\n        duration: Long,\n        payload: DragPayload,\n        before: LauncherModel,\n        merge: Boolean = false\n    ) {\n        // A widget's and a category tile's existing lifecycle is unchanged.\n        // An add-sheet shortcut may need another picker before it exists.\n        val instantIcon = duration == 0L && !merge &&\n            !isWidgetPayload(payload) && !isCategoryTilePayload(payload) &&\n            payload !is DragPayload.NewShortcut\n        if (!instantIcon) {\n            dragLayer.settle(target, duration) { finishDrag(accepted = true) }\n            return\n        }\n        val id = (payload as? DragPayload.ExistingItem)?.itemId\n        val previous = before.items.firstOrNull { it.id == id }\n        dragLayer.snapUntil(target, ready = {\n            val model = viewModel.state.value.model\n            if (id == null) {\n                model.items != before.items\n            } else {\n                val current = model.items.firstOrNull { it.id == id }\n                current != previous && (settleRebound || current == null || current.container == ContainerType.FOLDER)\n            }\n        }) {\n            // No model change by the bounded fallback: restore the source\n            // immediately instead of adding another 250 ms of invisibility.\n            finishDrag(accepted = true, restoreSourceNow = viewModel.state.value.model.items == before.items)\n        }\n    }\n\n"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/LiveDragController.kt",
+    "old": "        finishDrag(accepted = false)\n    }\n\n    private fun finishDrag(accepted: Boolean, flewBack: Boolean = false) {\n        val dragged = activeDragPayload != null\n        val sourcePage = dragSourcePage\n        dragSourcePage = null\n        val source = currentDragSource(activeDragPayload)\n        onDragEnded(accepted, flewBack)\n        revealSettled(source)\n        if (dragged) host.onDragFinished(sourcePage)\n    }\n",
+    "new": "        finishDrag(accepted = false)\n    }\n\n    private fun finishDrag(accepted: Boolean, flewBack: Boolean = false, restoreSourceNow: Boolean = false) {\n        val dragged = activeDragPayload != null\n        val sourcePage = dragSourcePage\n        dragSourcePage = null\n        val source = currentDragSource(activeDragPayload)\n        onDragEnded(accepted, flewBack, restoreSourceNow)\n        revealSettled(source)\n        if (dragged) host.onDragFinished(sourcePage)\n    }\n"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/LiveDragController.kt",
+    "old": "\n    // Runs once the picture has settled (or been cancelled). flewBack: it had\n    // nowhere to land and has settled back over its source.\n    private fun onDragEnded(accepted: Boolean, flewBack: Boolean) {\n        val source = currentDragSource(activeDragPayload)\n        activeDragPayload = null\n        dragPointerId = -1\n",
+    "new": "\n    // Runs once the picture has settled (or been cancelled). flewBack: it had\n    // nowhere to land and has settled back over its source.\n    private fun onDragEnded(accepted: Boolean, flewBack: Boolean, restoreSourceNow: Boolean) {\n        val source = currentDragSource(activeDragPayload)\n        activeDragPayload = null\n        dragPointerId = -1\n"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/LiveDragController.kt",
+    "old": "        // its cells empty for a frame. Wherever else the picture went (a cancel\n        // drops it where the finger is), the source fades in.\n        fun restore(view: View) {\n            if (Animations.enabled(prefs) && !flewBack) {\n                view.animate().alpha(1f).setDuration(Animations.duration(prefs, 150L)).setInterpolator(null).start()\n            } else {\n",
+    "new": "        // its cells empty for a frame. Wherever else the picture went (a cancel\n        // drops it where the finger is), the source fades in.\n        fun restore(view: View) {\n            view.animate().cancel()\n            if (Animations.enabled(prefs) && !flewBack) {\n                view.animate().alpha(1f).setDuration(Animations.duration(prefs, 150L)).setInterpolator(null).start()\n            } else {\n"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/LiveDragController.kt",
+    "old": "            }\n        }\n        source ?: return\n        if (accepted) {\n            // An accepted drop's model write lands a beat after the settle, so\n            // restoring now would flash the icon at its old cell first. The\n            // rebind re-adds views at full alpha; this delayed restore only\n",
+    "new": "            }\n        }\n        source ?: return\n        if (accepted && !restoreSourceNow) {\n            // An accepted drop's model write lands a beat after the settle, so\n            // restoring now would flash the icon at its old cell first. The\n            // rebind re-adds views at full alpha; this delayed restore only\n"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/ui/FolderReorderDrag.kt",
-    "old": "            picture.bitmap, grabRawX, grabRawY, picture.source, PICKUP_SCALE,",
-    "new": "            picture.bitmap, grabRawX, grabRawY, picture.source,\n            if (prefs().disableAnimations) 1f else PICKUP_SCALE,"
+    "old": "        val picture = iconPicture(anchor.findViewById(R.id.icon))\n        if (item == null || picture == null) return false\n        layer.begin(\n            picture.bitmap, grabRawX, grabRawY, picture.source, PICKUP_SCALE,\n            if (heldOver) 0L else Animations.duration(prefs(), PICKUP_MS), picture.outset // Fork: heldOver\n        )\n        heldOver = false // Fork\n",
+    "new": "        val picture = iconPicture(anchor.findViewById(R.id.icon))\n        if (item == null || picture == null) return false\n        layer.begin(\n            picture.bitmap, grabRawX, grabRawY, picture.source,\n            if (prefs().disableAnimations) 1f else PICKUP_SCALE,\n            if (heldOver) 0L else Animations.duration(prefs(), PICKUP_MS), picture.outset // Fork: heldOver\n        )\n        heldOver = false // Fork\n"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/ui/DragLayer.kt",
-    "old": "            elevation = SHADOW_DP * resources.displayMetrics.density",
-    "new": "            // The icon bitmap already carries its own shadow. In instant\n            // mode do not add a second, hardware-rendered drag shadow.\n            elevation = if (durationMs > 0L) SHADOW_DP * resources.displayMetrics.density else 0f"
+    "old": "    private var settling = false\n    // What the settle in flight runs once its picture has landed.\n    private var onSettled: (() -> Unit)? = null\n    private val origin = IntArray(2)\n\n    // True from pickup until release; false while the picture settles.\n",
+    "new": "    private var settling = false\n    // What the settle in flight runs once its picture has landed.\n    private var onSettled: (() -> Unit)? = null\n    private var pendingHandoff: Runnable? = null\n    private val origin = IntArray(2)\n\n    // True from pickup until release; false while the picture settles.\n"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/DragLayer.kt",
+    "old": "\n        val view = ImageView(context).apply {\n            if (outset > 0) setImageDrawable(OutsetPicture(bitmap, outset)) else setImageBitmap(bitmap)\n            elevation = SHADOW_DP * resources.displayMetrics.density\n            pivotX = grabX\n            pivotY = grabY\n            x = fingerX - grabX\n",
+    "new": "\n        val view = ImageView(context).apply {\n            if (outset > 0) setImageDrawable(OutsetPicture(bitmap, outset)) else setImageBitmap(bitmap)\n            // The icon bitmap already carries its own shadow. In instant\n            // mode do not add a second, hardware-rendered drag shadow.\n            elevation = if (durationMs > 0L) SHADOW_DP * resources.displayMetrics.density else 0f\n            pivotX = grabX\n            pivotY = grabY\n            x = fingerX - grabX\n"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/DragLayer.kt",
+    "old": "        val left = origin[0] + view.x + grabX * (1f - scale)\n        val top = origin[1] + view.y + grabY * (1f - scale)\n        return RectF(left, top, left + bitmapWidth * scale, top + bitmapHeight * scale)\n    }\n\n    // Flies the picture to `target` (screen coordinates), then removes it.\n",
+    "new": "        val left = origin[0] + view.x + grabX * (1f - scale)\n        val top = origin[1] + view.y + grabY * (1f - scale)\n        return RectF(left, top, left + bitmapWidth * scale, top + bitmapHeight * scale)\n    }\n\n    // No motion: snap the picture into its new cell immediately and keep it\n    // there until the real bound view can replace it. A bounded fallback\n    // handles a rejected/no-op write. The next gesture or cancel ends it.\n    fun snapUntil(target: RectF, ready: () -> Boolean, onEnd: () -> Unit) {\n        val view = dragView ?: return onEnd()\n        settling = true\n        onSettled = onEnd\n        view.animate().cancel()\n        view.pivotX = 0f\n        view.pivotY = 0f\n        view.x = target.left - origin[0]\n        view.y = target.top - origin[1]\n        view.scaleX = if (bitmapWidth > 0) target.width() / bitmapWidth else 1f\n        view.scaleY = if (bitmapHeight > 0) target.height() / bitmapHeight else 1f\n        val deadline = android.os.SystemClock.uptimeMillis() + 250L\n        val check = object : Runnable {\n            override fun run() {\n                if (pendingHandoff !== this || dragView !== view) return\n                if (ready() || android.os.SystemClock.uptimeMillis() >= deadline || !isAttachedToWindow) {\n                    finish()\n                } else {\n                    postOnAnimation(this)\n                }\n            }\n        }\n        pendingHandoff = check\n        postOnAnimation(check)\n    }\n\n    // Flies the picture to `target` (screen coordinates), then removes it.\n"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/DragLayer.kt",
+    "old": "    }\n\n    private fun finish() {\n        val onEnd = onSettled\n        onSettled = null\n        dragView?.let {\n",
+    "new": "    }\n\n    private fun finish() {\n        pendingHandoff?.let { removeCallbacks(it) }\n        pendingHandoff = null\n        val onEnd = onSettled\n        onSettled = null\n        dragView?.let {\n"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/ui/FolderPopup.kt",
-    "old": "        binding.folderGrid.adapter = adapter\n        adapter.submit(members)",
-    "new": "        if (!animate) binding.folderGrid.itemAnimator = null\n        binding.folderGrid.adapter = adapter\n        adapter.submit(members)"
+    "old": "        if (!shadow || glass != null) binding.folderCard.elevation = 0f\n        if (full) com.supernova.launcher.fork.folders.FullFolder.apply(binding, anchor) // Fork\n\n        binding.folderGrid.adapter = adapter\n        adapter.submit(members)\n        if (titleShown && showCount) {\n",
+    "new": "        if (!shadow || glass != null) binding.folderCard.elevation = 0f\n        if (full) com.supernova.launcher.fork.folders.FullFolder.apply(binding, anchor) // Fork\n\n        if (!animate) binding.folderGrid.itemAnimator = null\n        binding.folderGrid.adapter = adapter\n        adapter.submit(members)\n        if (titleShown && showCount) {\n"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/ui/PopupMotion.kt",
-    "old": "import com.supernova.launcher.R\n",
-    "new": "import com.supernova.launcher.R\nimport com.supernova.launcher.appGraph\n"
+    "old": "import android.widget.PopupWindow\nimport androidx.core.view.doOnPreDraw\nimport com.supernova.launcher.R\n\n// How a popup window leaves: its exit transition, playing [animator].\n// PopupWindow counts as closed as soon as it is dismissed, whatever closed\n",
+    "new": "import android.widget.PopupWindow\nimport androidx.core.view.doOnPreDraw\nimport com.supernova.launcher.R\nimport com.supernova.launcher.appGraph\n\n// How a popup window leaves: its exit transition, playing [animator].\n// PopupWindow counts as closed as soon as it is dismissed, whatever closed\n"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/ui/PopupMotion.kt",
-    "old": "        val animate = speed > 0f",
-    "new": "        // Also cover callers using a default menu speed.\n        val prefs = popup.contentView.context.appGraph.preferences.latest\n        val animate = speed > 0f && prefs?.disableAnimations != true"
+    "old": "    // the point, in the menu's content. speed: Animations.factor; 0 and the\n    // menu is just there, and just gone.\n    fun show(popup: PopupWindow, pivotX: Float, pivotY: Float, speed: Float, show: () -> Unit) {\n        val animate = speed > 0f\n        // 0, not the -1 default, keeps the system's own popup animation out.\n        popup.animationStyle = if (animate) exitStyle(pivotX < popup.width / 2f, pivotY < popup.height / 2f) else 0\n        show()\n",
+    "new": "    // the point, in the menu's content. speed: Animations.factor; 0 and the\n    // menu is just there, and just gone.\n    fun show(popup: PopupWindow, pivotX: Float, pivotY: Float, speed: Float, show: () -> Unit) {\n        // Also cover callers using a default menu speed.\n        val prefs = popup.contentView.context.appGraph.preferences.latest\n        val animate = speed > 0f && prefs?.disableAnimations != true\n        // 0, not the -1 default, keeps the system's own popup animation out.\n        popup.animationStyle = if (animate) exitStyle(pivotX < popup.width / 2f, pivotY < popup.height / 2f) else 0\n        show()\n"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/ui/PopupMotion.kt",
-    "old": "    if (!animate) exitTransition = null",
-    "new": "    if (!animate) {\n        exitTransition = null\n        animationStyle = 0\n    }"
-  },
-  {
-    "path": "app/src/main/java/com/supernova/launcher/ui/LiveDragController.kt",
-    "old": "        dragWindow = null\n        window.dismiss()",
-    "new": "        dragWindow = null\n        window.dismiss(animate = Animations.enabled(viewModel.state.value.prefs))"
-  },
-  {
-    "path": "app/src/main/java/com/supernova/launcher/ui/LiveDragController.kt",
-    "old": "        if (Animations.enabled(prefs)) {\n            icon.animate().scaleX(scale).scaleY(scale).setDuration(Animations.duration(prefs, DOCK_MERGE_MS)).start()\n        } else {\n            icon.scaleX = scale\n            icon.scaleY = scale\n        }",
-    "new": "        if (Animations.enabled(prefs)) {\n            icon.animate().scaleX(scale).scaleY(scale).setDuration(Animations.duration(prefs, DOCK_MERGE_MS)).start()\n        } else {\n            // The target stays at its real size in the instant mode.\n            icon.scaleX = 1f\n            icon.scaleY = 1f\n        }"
-  },
-  {
-    "path": "app/src/main/java/com/supernova/launcher/ui/DragLayer.kt",
-    "old": "    private var onSettled: (() -> Unit)? = null",
-    "new": "    private var onSettled: (() -> Unit)? = null\n    private var pendingHandoff: Runnable? = null"
-  },
-  {
-    "path": "app/src/main/java/com/supernova/launcher/ui/DragLayer.kt",
-    "old": "    // Flies the picture to `target` (screen coordinates), then removes it.",
-    "new": "    // No motion: snap the picture into its new cell immediately and keep it\n    // there until the real bound view can replace it. A bounded fallback\n    // handles a rejected/no-op write. The next gesture or cancel ends it.\n    fun snapUntil(target: RectF, ready: () -> Boolean, onEnd: () -> Unit) {\n        val view = dragView ?: return onEnd()\n        settling = true\n        onSettled = onEnd\n        view.animate().cancel()\n        view.pivotX = 0f\n        view.pivotY = 0f\n        view.x = target.left - origin[0]\n        view.y = target.top - origin[1]\n        view.scaleX = if (bitmapWidth > 0) target.width() / bitmapWidth else 1f\n        view.scaleY = if (bitmapHeight > 0) target.height() / bitmapHeight else 1f\n        val deadline = android.os.SystemClock.uptimeMillis() + 250L\n        val check = object : Runnable {\n            override fun run() {\n                if (pendingHandoff !== this || dragView !== view) return\n                if (ready() || android.os.SystemClock.uptimeMillis() >= deadline || !isAttachedToWindow) {\n                    finish()\n                } else {\n                    postOnAnimation(this)\n                }\n            }\n        }\n        pendingHandoff = check\n        postOnAnimation(check)\n    }\n\n    // Flies the picture to `target` (screen coordinates), then removes it."
-  },
-  {
-    "path": "app/src/main/java/com/supernova/launcher/ui/DragLayer.kt",
-    "old": "    private fun finish() {\n        val onEnd = onSettled",
-    "new": "    private fun finish() {\n        pendingHandoff?.let { removeCallbacks(it) }\n        pendingHandoff = null\n        val onEnd = onSettled"
-  },
-  {
-    "path": "app/src/main/java/com/supernova/launcher/ui/LiveDragController.kt",
-    "old": "import com.supernova.launcher.data.LauncherItem\n",
-    "new": "import com.supernova.launcher.data.LauncherItem\nimport com.supernova.launcher.data.LauncherModel\n"
-  },
-  {
-    "path": "app/src/main/java/com/supernova/launcher/ui/LiveDragController.kt",
-    "old": "        val settleMs = Animations.duration(prefs, DRAG_SETTLE_MS)\n        val merge",
-    "new": "        val settleMs = Animations.duration(prefs, DRAG_SETTLE_MS)\n        val modelBefore = viewModel.state.value.model\n        val merge"
-  },
-  {
-    "path": "app/src/main/java/com/supernova/launcher/ui/LiveDragController.kt",
-    "old": "                    dragLayer.settle(dockIconRect(target.slot, prefs), settleMs) { finishDrag(accepted = true) }",
-    "new": "                    settleAccepted(dockIconRect(target.slot, prefs), settleMs, payload, modelBefore, merge)"
-  },
-  {
-    "path": "app/src/main/java/com/supernova/launcher/ui/LiveDragController.kt",
-    "old": "                        dragLayer.settle(workspaceSettleRect(target.canvas, payload, p, prefs), settleMs) {\n                            finishDrag(accepted = true)\n                        }",
-    "new": "                        settleAccepted(workspaceSettleRect(target.canvas, payload, p, prefs), settleMs, payload, modelBefore)"
-  },
-  {
-    "path": "app/src/main/java/com/supernova/launcher/ui/LiveDragController.kt",
-    "old": "    // The rect the picture was lifted from, for the fly-back.",
-    "new": "    private fun settleAccepted(\n        target: RectF,\n        duration: Long,\n        payload: DragPayload,\n        before: LauncherModel,\n        merge: Boolean = false\n    ) {\n        // A widget's and a category tile's existing lifecycle is unchanged.\n        // An add-sheet shortcut may need another picker before it exists.\n        val instantIcon = duration == 0L && !merge &&\n            !isWidgetPayload(payload) && !isCategoryTilePayload(payload) &&\n            payload !is DragPayload.NewShortcut\n        if (!instantIcon) {\n            dragLayer.settle(target, duration) { finishDrag(accepted = true) }\n            return\n        }\n        val id = (payload as? DragPayload.ExistingItem)?.itemId\n        val previous = before.items.firstOrNull { it.id == id }\n        dragLayer.snapUntil(target, ready = {\n            val model = viewModel.state.value.model\n            if (id == null) {\n                model.items != before.items\n            } else {\n                val current = model.items.firstOrNull { it.id == id }\n                current != previous && (settleRebound || current == null || current.container == ContainerType.FOLDER)\n            }\n        }) {\n            // No model change by the bounded fallback: restore the source\n            // immediately instead of adding another 250 ms of invisibility.\n            finishDrag(accepted = true, restoreSourceNow = viewModel.state.value.model.items == before.items)\n        }\n    }\n\n    // The rect the picture was lifted from, for the fly-back."
-  },
-  {
-    "path": "app/src/main/java/com/supernova/launcher/ui/LiveDragController.kt",
-    "old": "    private fun finishDrag(accepted: Boolean, flewBack: Boolean = false) {",
-    "new": "    private fun finishDrag(accepted: Boolean, flewBack: Boolean = false, restoreSourceNow: Boolean = false) {"
-  },
-  {
-    "path": "app/src/main/java/com/supernova/launcher/ui/LiveDragController.kt",
-    "old": "        onDragEnded(accepted, flewBack)",
-    "new": "        onDragEnded(accepted, flewBack, restoreSourceNow)"
-  },
-  {
-    "path": "app/src/main/java/com/supernova/launcher/ui/LiveDragController.kt",
-    "old": "    private fun onDragEnded(accepted: Boolean, flewBack: Boolean) {",
-    "new": "    private fun onDragEnded(accepted: Boolean, flewBack: Boolean, restoreSourceNow: Boolean) {"
-  },
-  {
-    "path": "app/src/main/java/com/supernova/launcher/ui/LiveDragController.kt",
-    "old": "        source ?: return\n        if (accepted) {",
-    "new": "        source ?: return\n        if (accepted && !restoreSourceNow) {"
-  },
-  {
-    "path": "app/src/main/java/com/supernova/launcher/ui/LiveDragController.kt",
-    "old": "        fun restore(view: View) {\n            if (Animations.enabled(prefs) && !flewBack) {",
-    "new": "        fun restore(view: View) {\n            view.animate().cancel()\n            if (Animations.enabled(prefs) && !flewBack) {"
+    "old": "// that isn't being drawn, which can't play its exit and would still be there\n// when the screen came back, and for one a slow screen takes over from.\nfun PopupWindow.dismiss(animate: Boolean) {\n    if (!animate) exitTransition = null\n    dismiss()\n}\n",
+    "new": "// that isn't being drawn, which can't play its exit and would still be there\n// when the screen came back, and for one a slow screen takes over from.\nfun PopupWindow.dismiss(animate: Boolean) {\n    if (!animate) {\n        exitTransition = null\n        animationStyle = 0\n    }\n    dismiss()\n}\n"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/fork/categories/Jelly.kt",
-    "old": "        val ms = duration(view.context, if (pressed) inMs else OUT_MS)",
-    "new": "        val prefs = view.context.appGraph.preferences.latest\n        val base = if (pressed) inMs else OUT_MS\n        val ms = when {\n            prefs == null -> 0L\n            icon -> Animations.iconDuration(prefs, base)\n            else -> Animations.duration(prefs, base)\n        }"
+    "old": "        val icon = depth == ForkMotion.ICON_PRESSED\n        val inMs = if (icon) ForkMotion.ICON_IN_MS else IN_MS\n        val inCurve = if (icon) ForkMotion.CURVE else Motion.OUT\n        val ms = duration(view.context, if (pressed) inMs else OUT_MS)\n        val scale = if (pressed && ms > 0L) depth else 1f\n        view.animate().scaleX(scale).scaleY(scale).setDuration(ms)\n            .setInterpolator(if (pressed) inCurve else OvershootInterpolator(PRESS_TENSION))\n",
+    "new": "        val icon = depth == ForkMotion.ICON_PRESSED\n        val inMs = if (icon) ForkMotion.ICON_IN_MS else IN_MS\n        val inCurve = if (icon) ForkMotion.CURVE else Motion.OUT\n        val prefs = view.context.appGraph.preferences.latest\n        val base = if (pressed) inMs else OUT_MS\n        val ms = when {\n            prefs == null -> 0L\n            icon -> Animations.iconDuration(prefs, base)\n            else -> Animations.duration(prefs, base)\n        }\n        val scale = if (pressed && ms > 0L) depth else 1f\n        view.animate().scaleX(scale).scaleY(scale).setDuration(ms)\n            .setInterpolator(if (pressed) inCurve else OvershootInterpolator(PRESS_TENSION))\n"
   }
 ]

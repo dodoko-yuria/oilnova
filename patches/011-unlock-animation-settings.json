@@ -1,47 +1,32 @@
 [
   {
     "path": "app/src/main/java/com/supernova/launcher/ui/Animations.kt",
-    "old": "// The system's \"Remove animations\" (animator scale 0) turns them off too, as\n// in Launcher3 (#555): an animator would only jump to its end then, but\n// scroller-driven motion (page flips, smooth scrolls) ignores the scale and\n// would play on, so every site asks here. Other scales reach the animators\n// by themselves; timing the launcher keeps on its own clock reads\n// [systemScale].",
-    "new": "// Oilnova keeps animation preferences independent of the system switch.\n// Framework animators still obey Android's duration scale; [systemScale]\n// reports that scale for callers synchronizing with Android."
+    "old": "// Master animation switch. Every animation the launcher owns (launch reveal,\n// folder/popup transitions, drag fades, page effects, search fade, wallpaper\n// zoom) consults this at its site; system-driven animations are unaffected.\n// The system's \"Remove animations\" (animator scale 0) turns them off too, as\n// in Launcher3 (#555): an animator would only jump to its end then, but\n// scroller-driven motion (page flips, smooth scrolls) ignores the scale and\n// would play on, so every site asks here. Other scales reach the animators\n// by themselves; timing the launcher keeps on its own clock reads\n// [systemScale].\nobject Animations {\n    fun enabled(prefs: LauncherPrefs): Boolean = !prefs.disableAnimations && ValueAnimator.areAnimatorsEnabled()\n\n    // The system's animator duration scale: 0 with animations removed, 1 at\n    // normal speed, 2 at half speed.\n",
+    "new": "// Master animation switch. Every animation the launcher owns (launch reveal,\n// folder/popup transitions, drag fades, page effects, search fade, wallpaper\n// zoom) consults this at its site; system-driven animations are unaffected.\n// Oilnova keeps animation preferences independent of the system switch.\n// Framework animators still obey Android's duration scale; [systemScale]\n// reports that scale for callers synchronizing with Android.\nobject Animations {\n    fun enabled(prefs: LauncherPrefs): Boolean = !prefs.disableAnimations\n\n    // The system's animator duration scale: 0 with animations removed, 1 at\n    // normal speed, 2 at half speed.\n"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/ui/Animations.kt",
-    "old": "!prefs.disableAnimations && ValueAnimator.areAnimatorsEnabled()",
-    "new": "!prefs.disableAnimations"
-  },
-  {
-    "path": "app/src/main/java/com/supernova/launcher/ui/Animations.kt",
-    "old": "(!prefs.disableAnimations || prefs.minimalAnimations) && ValueAnimator.areAnimatorsEnabled()",
-    "new": "!prefs.disableAnimations || prefs.minimalAnimations"
+    "old": "\n    // Minimal mode keeps only icon press feedback, not screen transitions.\n    fun iconDuration(prefs: LauncherPrefs, baseMs: Long): Long =\n        if ((!prefs.disableAnimations || prefs.minimalAnimations) && ValueAnimator.areAnimatorsEnabled()) {\n            (baseMs * prefs.animationSpeed.factor).toLong().coerceAtLeast(0L)\n        } else 0L\n\n",
+    "new": "\n    // Minimal mode keeps only icon press feedback, not screen transitions.\n    fun iconDuration(prefs: LauncherPrefs, baseMs: Long): Long =\n        if (!prefs.disableAnimations || prefs.minimalAnimations) {\n            (baseMs * prefs.animationSpeed.factor).toLong().coerceAtLeast(0L)\n        } else 0L\n\n"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/ui/settings/SettingsCatalogue.kt",
-    "old": "    // The phone's own animations are off (#555): the launcher's are too,\n    // whatever its switch says, and a row that only times or styles them\n    // says why it does nothing. Read at each bind; the page binds again\n    // on every return to it. With the launcher's switch on as well, the\n    // row waits on that switch instead.\n    private val phoneAnimationsOff: (LauncherPrefs) -> Int? = {\n        R.string.needs_phone_animations.takeIf { _ ->\n            !it.disableAnimations && !android.animation.ValueAnimator.areAnimatorsEnabled()\n        }\n    }\n\n",
-    "new": ""
+    "old": "        R.string.needs_animations.takeIf { _ -> it.disableAnimations }\n    }\n\n    // The phone's own animations are off (#555): the launcher's are too,\n    // whatever its switch says, and a row that only times or styles them\n    // says why it does nothing. Read at each bind; the page binds again\n    // on every return to it. With the launcher's switch on as well, the\n    // row waits on that switch instead.\n    private val phoneAnimationsOff: (LauncherPrefs) -> Int? = {\n        R.string.needs_phone_animations.takeIf { _ ->\n            !it.disableAnimations && !android.animation.ValueAnimator.areAnimatorsEnabled()\n        }\n    }\n\n    // The settings rows hide behind (SettingItem.hiddenWhen), shared by\n    // every row that waits on them.\n    private val dockBgHidden: (LauncherPrefs) -> SettingItem.HiddenBy? = {\n",
+    "new": "        R.string.needs_animations.takeIf { _ -> it.disableAnimations }\n    }\n\n    // The settings rows hide behind (SettingItem.hiddenWhen), shared by\n    // every row that waits on them.\n    private val dockBgHidden: (LauncherPrefs) -> SettingItem.HiddenBy? = {\n"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/ui/settings/SettingsCatalogue.kt",
-    "old": ").waitsOn(R.string.disable_animations, noAnimations).blockedWhen(phoneAnimationsOff)",
-    "new": ").waitsOn(R.string.disable_animations, noAnimations)"
+    "old": "                    R.string.wallpaper_zoom,\n                    get = { it.wallpaperZoom },\n                    set = { viewModel.set(Pref.wallpaperZoom, it) }\n                ).waitsOn(R.string.disable_animations, noAnimations).blockedWhen(phoneAnimationsOff)\n                    .takeIf { com.supernova.launcher.ui.WallpaperZoom.supported },\n                SettingItem.Toggle(\n                    R.string.show_scrims,\n",
+    "new": "                    R.string.wallpaper_zoom,\n                    get = { it.wallpaperZoom },\n                    set = { viewModel.set(Pref.wallpaperZoom, it) }\n                ).waitsOn(R.string.disable_animations, noAnimations)\n                    .takeIf { com.supernova.launcher.ui.WallpaperZoom.supported },\n                SettingItem.Toggle(\n                    R.string.show_scrims,\n"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/ui/settings/SettingsCatalogue.kt",
-    "old": "                // The switch first, with what it turns off right under it:\n                // none of the three does anything while animations are off.\n                // With the phone's animations off, the scroll effect still\n                // plays under the finger (Animations.pageEffects); the\n                // speed and the app animation do nothing, and say so.",
-    "new": "                // Animation options are gated by Oilnova's own switch only."
+    "old": "                    set = { viewModel.set(Pref.autoAddApps, it) }\n                ),\n                SettingItem.Header(R.string.group_pages),\n                // Fork: the switch it waits on is in System and animations now, so\n                // the row says so (blockedWhen) instead of waiting on a row here.\n                motionRows.choice(\n                    R.string.scroll_effect, ChoicePreview.PageEffect,\n                    { it.scrollEffect }, { EnumLabels.of(it) }\n                ) { viewModel.setScrollEffect(it) }.blockedWhen {\n                    R.string.fork_needs_animations_on.takeIf { _ -> noAnimations(it) }\n                },\n                rows.choice(\n                    R.string.page_indicator, IndicatorStyle.entries,\n",
+    "new": "                    set = { viewModel.set(Pref.autoAddApps, it) }\n                ),\n                SettingItem.Header(R.string.group_pages),\n                // The animation switch is in System and animations.\n                motionRows.choice(\n                    R.string.scroll_effect, ChoicePreview.PageEffect,\n                    { it.scrollEffect }, { EnumLabels.of(it) }\n                ) { viewModel.setScrollEffect(it) }.waitsOn(R.string.disable_animations, noAnimations),\n                motionRows.choice(\n                    R.string.launch_animation, ChoicePreview.Launch,\n                    { it.launchAnimation }, { EnumLabels.of(it) }\n                ) { viewModel.set(Pref.launchAnimation, it) }.waitsOn(R.string.disable_animations, noAnimations),\n                SettingItem.Header(R.string.group_system),\n                // Notification bar / system chrome group (Part E).\n                SettingItem.Toggle(\n                    R.string.hide_status_bar,\n                    get = { it.hideStatusBar },\n                    set = { viewModel.set(Pref.hideStatusBar, it) }\n                ),\n                rows.choice(\n                    R.string.status_bar_icons, StatusBarIcons.entries,\n                    { it.darkStatusIcons }, { EnumLabels.of(it) }\n                ) { viewModel.set(Pref.darkStatusIcons, it) }.waitsOn(R.string.hide_status_bar) {\n                    // The navigation buttons can take this color too.\n                    statusBarOff(it) && it.navBarButtons != NavBarButtons.STATUS_BAR\n                },\n                rows.choice(\n                    R.string.page_indicator, IndicatorStyle.entries,\n"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/ui/settings/SettingsCatalogue.kt",
-    "old": ") { viewModel.set(Pref.animationSpeed, it) }.waitsOn(R.string.disable_animations, noAnimations)\n                    .blockedWhen(phoneAnimationsOff),",
-    "new": ") { viewModel.set(Pref.animationSpeed, it) }.waitsOn(R.string.disable_animations, noAnimations),"
-  },
-  {
-    "path": "app/src/main/java/com/supernova/launcher/ui/settings/SettingsCatalogue.kt",
-    "old": ") { viewModel.set(Pref.launchAnimation, it) }.waitsOn(R.string.disable_animations, noAnimations)\n                    .blockedWhen(phoneAnimationsOff),",
-    "new": ") { viewModel.set(Pref.launchAnimation, it) }.waitsOn(R.string.disable_animations, noAnimations),"
-  },
-  {
-    "path": "app/src/main/java/com/supernova/launcher/ui/settings/SettingsCatalogue.kt",
-    "old": ".blockedWhen { animationsOff(it) ?: phoneAnimationsOff(it) },",
-    "new": ".blockedWhen(animationsOff),"
+    "old": "                    R.string.drawer_transition, ChoicePreview.Drawer,\n                    { it.drawerTransition }, { EnumLabels.of(it) }\n                ) { viewModel.set(Pref.drawerTransition, it) }\n                    .blockedWhen { animationsOff(it) ?: phoneAnimationsOff(it) },\n                SettingItem.Toggle(\n                    R.string.oilnova_drawer_edge_fade,\n                    get = { it.drawerEdgeFade },\n",
+    "new": "                    R.string.drawer_transition, ChoicePreview.Drawer,\n                    { it.drawerTransition }, { EnumLabels.of(it) }\n                ) { viewModel.set(Pref.drawerTransition, it) }\n                    .blockedWhen(animationsOff),\n                SettingItem.Toggle(\n                    R.string.oilnova_drawer_edge_fade,\n                    get = { it.drawerEdgeFade },\n"
   }
 ]

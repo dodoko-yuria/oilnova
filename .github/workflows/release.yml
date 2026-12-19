@@ -13,8 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      UPSTREAM_REF: 2b8a78f16771bc6cca0992d69d1c30ee10c4d00d
-      UPSTREAM_TAG: v0.3.5-fork.1.1
+      UPSTREAM_REF: e45673f555cabb1629d03eff13c7442f6a243505
+      UPSTREAM_TAG: v0.3.5-fork.1.7
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4

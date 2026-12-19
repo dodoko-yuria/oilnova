@@ -1,52 +1,52 @@
 [
   {
     "path": "app/src/main/java/com/supernova/launcher/data/Models.kt",
-    "old": "    val drawerTransition: DrawerTransition = DrawerTransition.SLIDE_UP,",
-    "new": "    val drawerTransition: DrawerTransition = DrawerTransition.SLIDE_UP,\n    val drawerEdgeFade: Boolean = false,"
+    "old": "    val drawerPageEffect: ScrollEffect = ScrollEffect.NONE,\n    // How the drawer arrives: SLIDE_UP/ZOOM/FADE (DrawerTransition names).\n    val drawerTransition: DrawerTransition = DrawerTransition.SLIDE_UP,\n    // Where the group tab bar renders: TOP/BOTTOM/NONE (DrawerTabBar names).\n    // NONE hides tabs entirely, so the drawer always shows the All list.\n    val drawerTabBar: DrawerTabBar = DrawerTabBar.TOP,\n",
+    "new": "    val drawerPageEffect: ScrollEffect = ScrollEffect.NONE,\n    // How the drawer arrives: SLIDE_UP/ZOOM/FADE (DrawerTransition names).\n    val drawerTransition: DrawerTransition = DrawerTransition.SLIDE_UP,\n    val drawerEdgeFade: Boolean = false,\n    // Where the group tab bar renders: TOP/BOTTOM/NONE (DrawerTabBar names).\n    // NONE hides tabs entirely, so the drawer always shows the All list.\n    val drawerTabBar: DrawerTabBar = DrawerTabBar.TOP,\n"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/data/Pref.kt",
-    "old": "    val drawerTransition = choice(\"drawer_transition\", DrawerTransition.entries)",
-    "new": "    val drawerTransition = choice(\"drawer_transition\", DrawerTransition.entries)\n    val drawerEdgeFade = bool(\"drawer_edge_fade\")"
+    "old": "    val drawerInfiniteScroll = bool(\"drawer_infinite_scroll\")\n    val drawerPageEffect = choice(\"drawer_page_effect\", ScrollEffect.entries)\n    val drawerTransition = choice(\"drawer_transition\", DrawerTransition.entries)\n    val drawerTabBar = choice(\"drawer_tab_bar\", DrawerTabBar.entries)\n    val drawerTabStyle = choice(\"drawer_tab_style\", DrawerTabStyle.entries)\n    val drawerTabContent = choice(\"drawer_tab_content\", DrawerTabContent.entries)\n",
+    "new": "    val drawerInfiniteScroll = bool(\"drawer_infinite_scroll\")\n    val drawerPageEffect = choice(\"drawer_page_effect\", ScrollEffect.entries)\n    val drawerTransition = choice(\"drawer_transition\", DrawerTransition.entries)\n    val drawerEdgeFade = bool(\"drawer_edge_fade\")\n    val drawerTabBar = choice(\"drawer_tab_bar\", DrawerTabBar.entries)\n    val drawerTabStyle = choice(\"drawer_tab_style\", DrawerTabStyle.entries)\n    val drawerTabContent = choice(\"drawer_tab_content\", DrawerTabContent.entries)\n"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/ui/settings/SettingsCatalogue.kt",
-    "old": "                ) { viewModel.set(Pref.drawerTransition, it) }\n                    .blockedWhen { animationsOff(it) ?: phoneAnimationsOff(it) },",
-    "new": "                ) { viewModel.set(Pref.drawerTransition, it) }\n                    .blockedWhen { animationsOff(it) ?: phoneAnimationsOff(it) },\n                SettingItem.Toggle(\n                    R.string.oilnova_drawer_edge_fade,\n                    get = { it.drawerEdgeFade },\n                    set = { viewModel.set(Pref.drawerEdgeFade, it) },\n                    subtitle = R.string.oilnova_drawer_edge_fade_summary\n                ),"
+    "old": "                    { it.drawerTransition }, { EnumLabels.of(it) }\n                ) { viewModel.set(Pref.drawerTransition, it) }\n                    .blockedWhen { animationsOff(it) ?: phoneAnimationsOff(it) },\n                SettingItem.Row(\n                    R.string.drawer_grid,\n                    subtitle = { prefs ->\n",
+    "new": "                    { it.drawerTransition }, { EnumLabels.of(it) }\n                ) { viewModel.set(Pref.drawerTransition, it) }\n                    .blockedWhen { animationsOff(it) ?: phoneAnimationsOff(it) },\n                SettingItem.Toggle(\n                    R.string.oilnova_drawer_edge_fade,\n                    get = { it.drawerEdgeFade },\n                    set = { viewModel.set(Pref.drawerEdgeFade, it) },\n                    subtitle = R.string.oilnova_drawer_edge_fade_summary\n                ),\n                SettingItem.Row(\n                    R.string.drawer_grid,\n                    subtitle = { prefs ->\n"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/ui/DrawerController.kt",
-    "old": "        // Rows fade out towards both ends of the list. The bottom fade takes\n        // in the navigation bar the list scrolls under, so a row is all but\n        // gone by the time it is behind the buttons.\n        for (list in listOf(binding.drawerRecycler, binding.drawerSearchResults)) {\n            list.fadeTop = context.dp(LIST_FADE_DP) + listTopInset\n            list.fadeBottom = context.dp(LIST_FADE_DP) + listInset\n        }\n",
-    "new": "        applyEdgeFade(prefs)\n"
+    "old": "\n    private var appliedListOnTop = false\n\n    private fun applyInsetPadding() {\n        val rowBelowList = searchAtBottom && !searchRowLifted\n        val keyboardInset = if (rowBelowList) keyboardHeight else 0\n",
+    "new": "\n    private var appliedListOnTop = false\n\n    private fun applyEdgeFade(prefs: LauncherPrefs) {\n        val listInset = if (searchAtBottom && !searchRowLifted) 0 else barInsets.bottom\n        val fade = context.dp(LIST_FADE_DP)\n        val top = if (prefs.drawerEdgeFade) fade + if (listOnTop()) barInsets.top else 0 else 0\n        val bottom = if (prefs.drawerEdgeFade) fade + listInset else 0\n        binding.drawerRecycler.fadeTop = top\n        binding.drawerRecycler.fadeBottom = bottom\n        binding.drawerSearchResults.fadeTop = top\n        binding.drawerSearchResults.fadeBottom = bottom\n        peekList?.let {\n            it.fadeTop = top\n            it.fadeBottom = bottom\n        }\n    }\n\n    private fun applyInsetPadding() {\n        val rowBelowList = searchAtBottom && !searchRowLifted\n        val keyboardInset = if (rowBelowList) keyboardHeight else 0\n"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/ui/DrawerController.kt",
-    "old": "    private fun applyInsetPadding() {",
-    "new": "    private fun applyEdgeFade(prefs: LauncherPrefs) {\n        val listInset = if (searchAtBottom && !searchRowLifted) 0 else barInsets.bottom\n        val fade = context.dp(LIST_FADE_DP)\n        val top = if (prefs.drawerEdgeFade) fade + if (listOnTop()) barInsets.top else 0 else 0\n        val bottom = if (prefs.drawerEdgeFade) fade + listInset else 0\n        binding.drawerRecycler.fadeTop = top\n        binding.drawerRecycler.fadeBottom = bottom\n        binding.drawerSearchResults.fadeTop = top\n        binding.drawerSearchResults.fadeBottom = bottom\n        peekList?.let {\n            it.fadeTop = top\n            it.fadeBottom = bottom\n        }\n    }\n\n    private fun applyInsetPadding() {"
+    "old": "        // sides pad each page instead (PageHolder), so a page effect still\n        // runs edge to edge.\n        binding.drawerPager.setPadding(0, topPad + listTopInset, 0, context.dp(18) + listInset + bottomPad)\n        // Rows fade out towards both ends of the list. The bottom fade takes\n        // in the navigation bar the list scrolls under, so a row is all but\n        // gone by the time it is behind the buttons.\n        for (list in listOf(binding.drawerRecycler, binding.drawerSearchResults)) {\n            list.fadeTop = context.dp(LIST_FADE_DP) + listTopInset\n            list.fadeBottom = context.dp(LIST_FADE_DP) + listInset\n        }\n        binding.drawerFastScroller.setPadding(\n            0,\n            context.dp(12) + topPad + listTopInset,\n",
+    "new": "        // sides pad each page instead (PageHolder), so a page effect still\n        // runs edge to edge.\n        binding.drawerPager.setPadding(0, topPad + listTopInset, 0, context.dp(18) + listInset + bottomPad)\n        applyEdgeFade(prefs)\n        binding.drawerFastScroller.setPadding(\n            0,\n            context.dp(12) + topPad + listTopInset,\n"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/ui/DrawerController.kt",
-    "old": "        applyStyle(state.prefs)\n        applyImeOptions(state.prefs)",
-    "new": "        applyStyle(state.prefs)\n        applyEdgeFade(state.prefs)\n        applyImeOptions(state.prefs)"
+    "old": "    // Called on every state emission from the activity's collector.\n    fun onState(state: LauncherUiState) {\n        applyStyle(state.prefs)\n        applyImeOptions(state.prefs)\n        pullToSearch = state.prefs.drawerPullToSearch\n        val drawerScale = drawnIconScale(state.prefs)\n",
+    "new": "    // Called on every state emission from the activity's collector.\n    fun onState(state: LauncherUiState) {\n        applyStyle(state.prefs)\n        applyEdgeFade(state.prefs)\n        applyImeOptions(state.prefs)\n        pullToSearch = state.prefs.drawerPullToSearch\n        val drawerScale = drawnIconScale(state.prefs)\n"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/ui/EdgeFadeRecyclerView.kt",
-    "old": "        val top = fadeTop * strength(hiddenAbove(), fadeTop)\n        val bottom = fadeBottom * strength(hiddenBelow(), fadeBottom)",
-    "new": "        if (fadeTop <= 0 && fadeBottom <= 0) {\n            super.draw(canvas)\n            return\n        }\n        val top = if (fadeTop > 0) fadeTop * strength(hiddenAbove(), fadeTop) else 0f\n        val bottom = if (fadeBottom > 0) fadeBottom * strength(hiddenBelow(), fadeBottom) else 0f"
+    "old": "    }\n\n    override fun draw(canvas: Canvas) {\n        val top = fadeTop * strength(hiddenAbove(), fadeTop)\n        val bottom = fadeBottom * strength(hiddenBelow(), fadeBottom)\n        if (top < 1f && bottom < 1f) {\n            super.draw(canvas)\n            return\n",
+    "new": "    }\n\n    override fun draw(canvas: Canvas) {\n        if (fadeTop <= 0 && fadeBottom <= 0) {\n            super.draw(canvas)\n            return\n        }\n        val top = if (fadeTop > 0) fadeTop * strength(hiddenAbove(), fadeTop) else 0f\n        val bottom = if (fadeBottom > 0) fadeBottom * strength(hiddenBelow(), fadeBottom) else 0f\n        if (top < 1f && bottom < 1f) {\n            super.draw(canvas)\n            return\n"
   },
   {
     "path": "app/src/main/res/values/strings.xml",
-    "old": "</resources>",
-    "new": "    <string name=\"oilnova_drawer_edge_fade\">Fade list edges</string>\n    <string name=\"oilnova_drawer_edge_fade_summary\">Fade icons and search results near the top and bottom of the app drawer.</string>\n</resources>"
+    "old": "    <string name=\"suggest_folder_action\">Put it there</string>\n    <string name=\"merge_folder\">Merge into…</string>\n    <string name=\"merge_folder_title\">Merge %1$s into</string>\n</resources>\n",
+    "new": "    <string name=\"suggest_folder_action\">Put it there</string>\n    <string name=\"merge_folder\">Merge into…</string>\n    <string name=\"merge_folder_title\">Merge %1$s into</string>\n    <string name=\"oilnova_drawer_edge_fade\">Fade list edges</string>\n    <string name=\"oilnova_drawer_edge_fade_summary\">Fade icons and search results near the top and bottom of the app drawer.</string>\n</resources>\n"
   },
   {
     "path": "app/src/main/res/values-ru/strings.xml",
-    "old": "</resources>",
-    "new": "    <string name=\"oilnova_drawer_edge_fade\">Затемнение краёв списка</string>\n    <string name=\"oilnova_drawer_edge_fade_summary\">Плавное исчезновение значков у верхнего и нижнего края списка приложений и результатов поиска.</string>\n</resources>"
+    "old": "    <string name=\"suggest_folder_action\">Положить</string>\n    <string name=\"merge_folder\">Объединить с…</string>\n    <string name=\"merge_folder_title\">Объединить «%1$s» с</string>\n</resources>\n",
+    "new": "    <string name=\"suggest_folder_action\">Положить</string>\n    <string name=\"merge_folder\">Объединить с…</string>\n    <string name=\"merge_folder_title\">Объединить «%1$s» с</string>\n    <string name=\"oilnova_drawer_edge_fade\">Затемнение краёв списка</string>\n    <string name=\"oilnova_drawer_edge_fade_summary\">Плавное исчезновение значков у верхнего и нижнего края списка приложений и результатов поиска.</string>\n</resources>\n"
   },
   {
     "path": "app/src/main/res/values-uk/strings.xml",
-    "old": "</resources>",
-    "new": "    <string name=\"oilnova_drawer_edge_fade\">Затемнення країв списку</string>\n    <string name=\"oilnova_drawer_edge_fade_summary\">Плавне зникнення значків біля верхнього й нижнього країв списку застосунків і результатів пошуку.</string>\n</resources>"
+    "old": "    <string name=\"suggest_folder_action\">Покласти</string>\n    <string name=\"merge_folder\">Об’єднати з…</string>\n    <string name=\"merge_folder_title\">Об’єднати «%1$s» з</string>\n</resources>\n",
+    "new": "    <string name=\"suggest_folder_action\">Покласти</string>\n    <string name=\"merge_folder\">Об’єднати з…</string>\n    <string name=\"merge_folder_title\">Об’єднати «%1$s» з</string>\n    <string name=\"oilnova_drawer_edge_fade\">Затемнення країв списку</string>\n    <string name=\"oilnova_drawer_edge_fade_summary\">Плавне зникнення значків біля верхнього й нижнього країв списку застосунків і результатів пошуку.</string>\n</resources>\n"
   }
 ]

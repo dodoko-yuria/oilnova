@@ -1,7 +1,7 @@
 [
   {
     "path": "app/src/main/java/com/supernova/launcher/data/Models.kt",
-    "old": "val disableAnimations: Boolean = false",
-    "new": "val disableAnimations: Boolean = true"
+    "old": "    // Undo snackbar after a workspace item removal.\n    val undoRemove: Boolean = true,\n    // Master animation kill switch consulted via ui/Animations.enabled.\n    val disableAnimations: Boolean = false,\n    // Playback speed multiplier (ui/AnimationSpeed): RELAXED or FAST.\n    val animationSpeed: AnimationSpeed = AnimationSpeed.RELAXED,\n    // App-launch transition style (ui/LaunchAnimation name). REVEAL is the\n",
+    "new": "    // Undo snackbar after a workspace item removal.\n    val undoRemove: Boolean = true,\n    // Master animation kill switch consulted via ui/Animations.enabled.\n    val disableAnimations: Boolean = true,\n    // Playback speed multiplier (ui/AnimationSpeed): RELAXED or FAST.\n    val animationSpeed: AnimationSpeed = AnimationSpeed.RELAXED,\n    // App-launch transition style (ui/LaunchAnimation name). REVEAL is the\n"
   }
 ]

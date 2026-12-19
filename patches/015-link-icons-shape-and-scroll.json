@@ -1,32 +1,27 @@
 [
   {
     "path": "app/src/main/java/com/supernova/launcher/ui/SearchResultsAdapter.kt",
-    "old": "            TYPE_LINK_HANDLERS -> LinkHandlersHolder(fullWidth(FlowLayout(parent.context)) as FlowLayout)",
-    "new": "            TYPE_LINK_HANDLERS -> LinkHandlersHolder(\n                fullWidth(android.widget.HorizontalScrollView(parent.context)) as android.widget.HorizontalScrollView\n            )"
+    "old": "                maxLines = 1\n                setPadding((16 * density).toInt(), (4 * density).toInt(), (16 * density).toInt(), 0)\n            }) as FlowLayout)\n            TYPE_LINK_HANDLERS -> LinkHandlersHolder(fullWidth(FlowLayout(parent.context)) as FlowLayout)\n            TYPE_PROVIDER_ICONS -> ProviderIconsHolder(fullWidth(FrequentAppsRowView(parent.context)) as FrequentAppsRowView)\n            TYPE_FREQUENT -> FrequentHolder(fullWidth(FrequentAppsRowView(parent.context)) as FrequentAppsRowView)\n            else -> RowHolder(ItemSearchRowBinding.inflate(inflater, parent, false))\n",
+    "new": "                maxLines = 1\n                setPadding((16 * density).toInt(), (4 * density).toInt(), (16 * density).toInt(), 0)\n            }) as FlowLayout)\n            TYPE_LINK_HANDLERS -> LinkHandlersHolder(\n                fullWidth(android.widget.HorizontalScrollView(parent.context)) as android.widget.HorizontalScrollView\n            )\n            TYPE_PROVIDER_ICONS -> ProviderIconsHolder(fullWidth(FrequentAppsRowView(parent.context)) as FrequentAppsRowView)\n            TYPE_FREQUENT -> FrequentHolder(fullWidth(FrequentAppsRowView(parent.context)) as FrequentAppsRowView)\n            else -> RowHolder(ItemSearchRowBinding.inflate(inflater, parent, false))\n"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/ui/SearchResultsAdapter.kt",
-    "old": "    private inner class LinkHandlersHolder(private val flow: FlowLayout) : RecyclerView.ViewHolder(flow) {\n        fun bind(link: SearchResult.Link) {\n            val iconRenderer = renderer(flow.context)\n            bindLinkHandlers(flow, link, iconRenderer, callbacks.onLink)\n        }\n    }",
-    "new": "    private inner class LinkHandlersHolder(\n        private val scroll: android.widget.HorizontalScrollView\n    ) : RecyclerView.ViewHolder(scroll) {\n        private val items = android.widget.LinearLayout(scroll.context).apply {\n            orientation = android.widget.LinearLayout.HORIZONTAL\n        }\n        private var boundUrl: String? = null\n\n        init {\n            scroll.isHorizontalScrollBarEnabled = false\n            scroll.addView(items)\n        }\n\n        fun bind(link: SearchResult.Link) {\n            if (boundUrl != link.url) {\n                scroll.scrollTo(0, 0)\n                boundUrl = link.url\n            }\n            bindLinkHandlers(items, link, appCatalog::renderThemedDrawable, callbacks.onLink)\n        }\n    }"
+    "old": "        }\n    }\n\n    private inner class LinkHandlersHolder(private val flow: FlowLayout) : RecyclerView.ViewHolder(flow) {\n        fun bind(link: SearchResult.Link) {\n            val iconRenderer = renderer(flow.context)\n            bindLinkHandlers(flow, link, iconRenderer, callbacks.onLink)\n        }\n    }\n\n",
+    "new": "        }\n    }\n\n    private inner class LinkHandlersHolder(\n        private val scroll: android.widget.HorizontalScrollView\n    ) : RecyclerView.ViewHolder(scroll) {\n        private val items = android.widget.LinearLayout(scroll.context).apply {\n            orientation = android.widget.LinearLayout.HORIZONTAL\n        }\n        private var boundUrl: String? = null\n\n        init {\n            scroll.isHorizontalScrollBarEnabled = false\n            scroll.addView(items)\n        }\n\n        fun bind(link: SearchResult.Link) {\n            if (boundUrl != link.url) {\n                scroll.scrollTo(0, 0)\n                boundUrl = link.url\n            }\n            bindLinkHandlers(items, link, appCatalog::renderThemedDrawable, callbacks.onLink)\n        }\n    }\n\n"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/ui/SearchResultsAdapter.kt",
-    "old": "private fun bindLinkHandlers(\n    flow: FlowLayout,\n    link: SearchResult.Link,\n    renderer: com.supernova.launcher.data.IconRenderer,\n    onLink: (String, com.supernova.launcher.search.LinkHandler?) -> Unit\n) {\n    val context = flow.context\n    flow.removeAllViews()\n    flow.setPadding(",
-    "new": "private fun bindLinkHandlers(\n    items: android.widget.LinearLayout,\n    link: SearchResult.Link,\n    renderIcon: (android.graphics.drawable.Drawable) -> android.graphics.drawable.Drawable?,\n    onLink: (String, com.supernova.launcher.search.LinkHandler?) -> Unit\n) {\n    val context = items.context\n    items.removeAllViews()\n    items.setPadding("
+    "old": "}\n\nprivate fun bindLinkHandlers(\n    flow: FlowLayout,\n    link: SearchResult.Link,\n    renderer: com.supernova.launcher.data.IconRenderer,\n    onLink: (String, com.supernova.launcher.search.LinkHandler?) -> Unit\n) {\n    val context = flow.context\n    flow.removeAllViews()\n    flow.setPadding(\n        context.dp(LINK_SIDE_PADDING_DP), context.dp(LINK_VERTICAL_PADDING_DP),\n        context.dp(LINK_SIDE_PADDING_DP), context.dp(LINK_VERTICAL_PADDING_DP)\n    )\n",
+    "new": "}\n\nprivate fun bindLinkHandlers(\n    items: android.widget.LinearLayout,\n    link: SearchResult.Link,\n    renderIcon: (android.graphics.drawable.Drawable) -> android.graphics.drawable.Drawable?,\n    onLink: (String, com.supernova.launcher.search.LinkHandler?) -> Unit\n) {\n    val context = items.context\n    items.removeAllViews()\n    items.setPadding(\n        context.dp(LINK_SIDE_PADDING_DP), context.dp(LINK_VERTICAL_PADDING_DP),\n        context.dp(LINK_SIDE_PADDING_DP), context.dp(LINK_VERTICAL_PADDING_DP)\n    )\n"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/ui/SearchResultsAdapter.kt",
-    "old": "            setImageDrawable(handler.icon?.let { renderer.render(it, shape = com.supernova.launcher.data.IconShape.CIRCLE) })",
-    "new": "            val icon = handler.icon\n            setImageDrawable(icon?.let { renderIcon(it) ?: it })"
+    "old": "            background = PressScale.borderlessRipple(context)\n            scaleType = android.widget.ImageView.ScaleType.FIT_CENTER\n            setPadding(padding, padding, padding, padding)\n            setImageDrawable(handler.icon?.let { renderer.render(it, shape = com.supernova.launcher.data.IconShape.CIRCLE) })\n            contentDescription = context.getString(R.string.oilnova_open_link_with, handler.label)\n            setOnClickListener { onLink(link.url, handler) }\n        }\n        flow.addView(button, ViewGroup.LayoutParams(size, size))\n    }\n}\n\n",
+    "new": "            background = PressScale.borderlessRipple(context)\n            scaleType = android.widget.ImageView.ScaleType.FIT_CENTER\n            setPadding(padding, padding, padding, padding)\n            val icon = handler.icon\n            setImageDrawable(icon?.let { renderIcon(it) ?: it })\n            contentDescription = context.getString(R.string.oilnova_open_link_with, handler.label)\n            setOnClickListener { onLink(link.url, handler) }\n        }\n        items.addView(button, android.widget.LinearLayout.LayoutParams(size, size).apply {\n            marginEnd = context.dp(LINK_GAP_DP)\n        })\n    }\n}\n\n"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/ui/SearchResultsAdapter.kt",
-    "old": "        flow.addView(button, ViewGroup.LayoutParams(size, size))",
-    "new": "        items.addView(button, android.widget.LinearLayout.LayoutParams(size, size).apply {\n            marginEnd = context.dp(LINK_GAP_DP)\n        })"
-  },
-  {
-    "path": "app/src/main/java/com/supernova/launcher/ui/SearchResultsAdapter.kt",
-    "old": "private const val LINK_VERTICAL_PADDING_DP = 4",
-    "new": "private const val LINK_VERTICAL_PADDING_DP = 4\nprivate const val LINK_GAP_DP = 8"
+    "old": "private const val LINK_HANDLER_PADDING_DP = 8\nprivate const val LINK_SIDE_PADDING_DP = 12\nprivate const val LINK_VERTICAL_PADDING_DP = 4\n",
+    "new": "private const val LINK_HANDLER_PADDING_DP = 8\nprivate const val LINK_SIDE_PADDING_DP = 12\nprivate const val LINK_VERTICAL_PADDING_DP = 4\nprivate const val LINK_GAP_DP = 8\n"
   }
 ]

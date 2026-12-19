@@ -1,42 +1,42 @@
 [
   {
     "path": "app/src/main/java/com/supernova/launcher/LauncherActivity.kt",
-    "old": "    // A widget's host id is kept while the Undo bar shows, so Undo brings the",
-    "new": "    // Snackbar has its own theme durations, independent of the launcher\n    // animation preference. Scope the override to this transient bar only.\n    private fun makeSnackbar(host: View, text: CharSequence, duration: Int): Snackbar {\n        if (Animations.enabled(viewModel.state.value.prefs)) return Snackbar.make(host, text, duration)\n        val themed = android.view.ContextThemeWrapper(host.context, R.style.ThemeOverlay_Oilnova_InstantSnackbar)\n        return Snackbar.make(themed, host, text, duration)\n    }\n\n    private fun makeSnackbar(host: View, text: Int, duration: Int): Snackbar =\n        makeSnackbar(host, host.resources.getText(text), duration)\n\n    // A widget's host id is kept while the Undo bar shows, so Undo brings the"
+    "old": "                    if (s == null) return@collect\n                    viewModel.clearFolderSuggestion()\n                    val text = getString(R.string.suggest_folder, s.app.label, s.folderName)\n                    Snackbar.make(binding.root, text, Snackbar.LENGTH_LONG)\n                        .setAction(R.string.suggest_folder_action) { viewModel.moveAppToFolder(s.app, s.folderId) }\n                        .apply { view.elevation = dp(OVER_OVERLAYS_ELEVATION_DP) }\n                        .show()\n",
+    "new": "                    if (s == null) return@collect\n                    viewModel.clearFolderSuggestion()\n                    val text = getString(R.string.suggest_folder, s.app.label, s.folderName)\n                    makeSnackbar(binding.root, text, Snackbar.LENGTH_LONG)\n                        .setAction(R.string.suggest_folder_action) { viewModel.moveAppToFolder(s.app, s.folderId) }\n                        .apply { view.elevation = dp(OVER_OVERLAYS_ELEVATION_DP) }\n                        .show()\n"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/LauncherActivity.kt",
-    "old": "                    Snackbar.make(binding.root, text, Snackbar.LENGTH_LONG)",
-    "new": "                    makeSnackbar(binding.root, text, Snackbar.LENGTH_LONG)"
+    "old": "                // Raised over the drawer and the search window it was hidden\n                // from: at its own elevation it drew under them, and a tap\n                // on Undo opened the app beneath (#137).\n                Snackbar.make(binding.root, getString(R.string.app_hidden, app.label), Snackbar.LENGTH_LONG)\n                    .setAction(R.string.undo) { viewModel.setAppHidden(app, false) }\n                    .apply { view.elevation = dp(OVER_OVERLAYS_ELEVATION_DP) }\n                    .show()\n",
+    "new": "                // Raised over the drawer and the search window it was hidden\n                // from: at its own elevation it drew under them, and a tap\n                // on Undo opened the app beneath (#137).\n                makeSnackbar(binding.root, getString(R.string.app_hidden, app.label), Snackbar.LENGTH_LONG)\n                    .setAction(R.string.undo) { viewModel.setAppHidden(app, false) }\n                    .apply { view.elevation = dp(OVER_OVERLAYS_ELEVATION_DP) }\n                    .show()\n"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/LauncherActivity.kt",
-    "old": "                Snackbar.make(binding.root, getString(R.string.app_hidden, app.label), Snackbar.LENGTH_LONG)",
-    "new": "                makeSnackbar(binding.root, getString(R.string.app_hidden, app.label), Snackbar.LENGTH_LONG)"
+    "old": "        return (info?.shortLabel ?: info?.longLabel)?.toString()?.takeIf { it.isNotBlank() }\n    }\n\n    // A widget's host id is kept while the Undo bar shows, so Undo brings the\n    // same widget back; it is deleted once the bar goes without an Undo.\n    override fun removeItemWithUndo(item: LauncherItem) = removeItemWithUndo(item, null, null)\n",
+    "new": "        return (info?.shortLabel ?: info?.longLabel)?.toString()?.takeIf { it.isNotBlank() }\n    }\n\n    // Snackbar has its own theme durations, independent of the launcher\n    // animation preference. Scope the override to this transient bar only.\n    private fun makeSnackbar(host: View, text: CharSequence, duration: Int): Snackbar {\n        if (Animations.enabled(viewModel.state.value.prefs)) return Snackbar.make(host, text, duration)\n        val themed = android.view.ContextThemeWrapper(host.context, R.style.ThemeOverlay_Oilnova_InstantSnackbar)\n        return Snackbar.make(themed, host, text, duration)\n    }\n\n    private fun makeSnackbar(host: View, text: Int, duration: Int): Snackbar =\n        makeSnackbar(host, host.resources.getText(text), duration)\n\n    // A widget's host id is kept while the Undo bar shows, so Undo brings the\n    // same widget back; it is deleted once the bar goes without an Undo.\n    override fun removeItemWithUndo(item: LauncherItem) = removeItemWithUndo(item, null, null)\n"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/LauncherActivity.kt",
-    "old": "        val snackbar = Snackbar\n            .make(host, R.string.item_removed, UNDO_DURATION_MS)",
-    "new": "        val snackbar = makeSnackbar(host, R.string.item_removed, UNDO_DURATION_MS)"
+    "old": "            return\n        }\n        val host = window ?: binding.root\n        val snackbar = Snackbar\n            .make(host, R.string.item_removed, UNDO_DURATION_MS)\n            .setAction(R.string.undo) {\n                val before = viewModel.state.value.model\n                if (dissolved != null) {\n",
+    "new": "            return\n        }\n        val host = window ?: binding.root\n        val snackbar = makeSnackbar(host, R.string.item_removed, UNDO_DURATION_MS)\n            .setAction(R.string.undo) {\n                val before = viewModel.state.value.model\n                if (dissolved != null) {\n"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/LauncherActivity.kt",
-    "old": "        val bar = Snackbar\n            .make(host, R.string.folder_sorted, UNDO_DURATION_MS)",
-    "new": "        val bar = makeSnackbar(host, R.string.folder_sorted, UNDO_DURATION_MS)"
+    "old": "        refresh?.invoke(model)\n        // Already A-Z: nothing to take back.\n        if (com.supernova.launcher.data.LabelOrder.sorted(members) { it.label }.map { it.id } == manual) return\n        val bar = Snackbar\n            .make(host, R.string.folder_sorted, UNDO_DURATION_MS)\n            .setAction(R.string.undo) {\n                val sorted = viewModel.state.value.model\n                viewModel.reorderFolder(folderId, manual)\n",
+    "new": "        refresh?.invoke(model)\n        // Already A-Z: nothing to take back.\n        if (com.supernova.launcher.data.LabelOrder.sorted(members) { it.label }.map { it.id } == manual) return\n        val bar = makeSnackbar(host, R.string.folder_sorted, UNDO_DURATION_MS)\n            .setAction(R.string.undo) {\n                val sorted = viewModel.state.value.model\n                viewModel.reorderFolder(folderId, manual)\n"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/LauncherActivity.kt",
-    "old": "            val snackbar = Snackbar.make(binding.root, R.string.page_removed, UNDO_DURATION_MS)",
-    "new": "            val snackbar = makeSnackbar(binding.root, R.string.page_removed, UNDO_DURATION_MS)"
+    "old": "                removed.widgets.forEach(widgets::releaseWidget)\n                return@removePageWithItems\n            }\n            val snackbar = Snackbar.make(binding.root, R.string.page_removed, UNDO_DURATION_MS)\n                .setAction(R.string.undo) {\n                    viewModel.restorePage(removed)\n                    followRemovedPages(count, removed.page)\n",
+    "new": "                removed.widgets.forEach(widgets::releaseWidget)\n                return@removePageWithItems\n            }\n            val snackbar = makeSnackbar(binding.root, R.string.page_removed, UNDO_DURATION_MS)\n                .setAction(R.string.undo) {\n                    viewModel.restorePage(removed)\n                    followRemovedPages(count, removed.page)\n"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/LauncherActivity.kt",
-    "old": "        val snackbar = Snackbar.make(binding.root, text, UNDO_DURATION_MS)",
-    "new": "        val snackbar = makeSnackbar(binding.root, text, UNDO_DURATION_MS)"
+    "old": "        } else {\n            resources.getQuantityString(R.plurals.moved_to_drawer_left_behind, move.leftBehind, move.leftBehind)\n        }\n        val snackbar = Snackbar.make(binding.root, text, UNDO_DURATION_MS)\n            .setAction(R.string.undo) { viewModel.undoFolderMove(move) }\n        if (binding.dockBar.isVisible) snackbar.anchorView = binding.dockBar\n        val page = move.items.firstNotNullOfOrNull { it.desktopPage() }\n",
+    "new": "        } else {\n            resources.getQuantityString(R.plurals.moved_to_drawer_left_behind, move.leftBehind, move.leftBehind)\n        }\n        val snackbar = makeSnackbar(binding.root, text, UNDO_DURATION_MS)\n            .setAction(R.string.undo) { viewModel.undoFolderMove(move) }\n        if (binding.dockBar.isVisible) snackbar.anchorView = binding.dockBar\n        val page = move.items.firstNotNullOfOrNull { it.desktopPage() }\n"
   },
   {
     "path": "app/src/main/res/values/themes.xml",
-    "old": "</resources>",
-    "new": "    <!-- BaseTransientBottomBar resolves these integer durations at creation. -->\n    <style name=\"ThemeOverlay.Oilnova.InstantSnackbar\" parent=\"\">\n        <item name=\"motionDurationLong2\">0</item>\n        <item name=\"motionDurationMedium1\">0</item>\n    </style>\n</resources>"
+    "old": "        <item name=\"android:focusable\">true</item>\n        <item name=\"android:clickable\">true</item>\n    </style>\n</resources>\n",
+    "new": "        <item name=\"android:focusable\">true</item>\n        <item name=\"android:clickable\">true</item>\n    </style>\n    <!-- BaseTransientBottomBar resolves these integer durations at creation. -->\n    <style name=\"ThemeOverlay.Oilnova.InstantSnackbar\" parent=\"\">\n        <item name=\"motionDurationLong2\">0</item>\n        <item name=\"motionDurationMedium1\">0</item>\n    </style>\n</resources>\n"
   }
 ]

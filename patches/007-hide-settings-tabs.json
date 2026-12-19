@@ -1,57 +1,57 @@
 [
   {
     "path": "app/src/main/java/com/supernova/launcher/data/Models.kt",
-    "old": "    val labsShowComponent: Boolean = false,",
-    "new": "    val labsShowComponent: Boolean = false,\n    val labsHideSettingsTabs: Boolean = false,"
+    "old": "    // Labs' switches.\n    // The app's component name in its edit sheet, for icon theme makers.\n    val labsShowComponent: Boolean = false,\n    // Export PNG in a desktop item's long-press menu.\n    val labsExportPng: Boolean = false,\n    // The grid pickers offer GridLimits' big sizes.\n",
+    "new": "    // Labs' switches.\n    // The app's component name in its edit sheet, for icon theme makers.\n    val labsShowComponent: Boolean = false,\n    val labsHideSettingsTabs: Boolean = false,\n    // Export PNG in a desktop item's long-press menu.\n    val labsExportPng: Boolean = false,\n    // The grid pickers offer GridLimits' big sizes.\n"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/data/Pref.kt",
-    "old": "    val labsShowComponent = bool(\"labs_show_component\")",
-    "new": "    val labsShowComponent = bool(\"labs_show_component\")\n    val labsHideSettingsTabs = bool(\"labs_hide_settings_tabs\")"
+    "old": "    val feedShortcutRows = int(\"feed_shortcut_rows\", 1..FEED_SHORTCUT_ROWS_MAX)\n    val labsEnabled = bool(\"labs_enabled\")\n    val labsShowComponent = bool(\"labs_show_component\")\n    val labsExportPng = bool(\"labs_export_png\")\n    val labsBigGrid = bool(\"labs_big_grid\")\n\n",
+    "new": "    val feedShortcutRows = int(\"feed_shortcut_rows\", 1..FEED_SHORTCUT_ROWS_MAX)\n    val labsEnabled = bool(\"labs_enabled\")\n    val labsShowComponent = bool(\"labs_show_component\")\n    val labsHideSettingsTabs = bool(\"labs_hide_settings_tabs\")\n    val labsExportPng = bool(\"labs_export_png\")\n    val labsBigGrid = bool(\"labs_big_grid\")\n\n"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/ui/settings/SettingsCatalogue.kt",
-    "old": "                SettingItem.Toggle(\n                    R.string.labs_show_component,",
-    "new": "                SettingItem.Toggle(\n                    R.string.oilnova_hide_settings_tabs,\n                    get = { it.labsHideSettingsTabs },\n                    set = { viewModel.set(Pref.labsHideSettingsTabs, it) },\n                    subtitle = R.string.oilnova_hide_settings_tabs_summary\n                ),\n                SettingItem.Toggle(\n                    R.string.labs_show_component,"
+    "old": "            R.string.labs,\n            listOf(\n                SettingItem.Toggle(\n                    R.string.labs_show_component,\n                    get = { it.labsShowComponent },\n                    set = { viewModel.set(Pref.labsShowComponent, it) },\n",
+    "new": "            R.string.labs,\n            listOf(\n                SettingItem.Toggle(\n                    R.string.oilnova_hide_settings_tabs,\n                    get = { it.labsHideSettingsTabs },\n                    set = { viewModel.set(Pref.labsHideSettingsTabs, it) },\n                    subtitle = R.string.oilnova_hide_settings_tabs_summary\n                ),\n                SettingItem.Toggle(\n                    R.string.labs_show_component,\n                    get = { it.labsShowComponent },\n                    set = { viewModel.set(Pref.labsShowComponent, it) },\n"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/SettingsActivity.kt",
-    "old": "            styleFromList && currentTab == Tab.STYLE && currentSection == null -> {",
-    "new": "            styleReturnsToSettings(viewModel.state.value.prefs) && currentSection == null -> {"
+    "old": "            landedFromDrawer() -> finish()\n            // The Style tab opened from its row in the list: back to that\n            // row, as from any section.\n            styleFromList && currentTab == Tab.STYLE && currentSection == null -> {\n                selectTab(Tab.SETTINGS)\n                scrollRootTo(R.string.style_tab)\n            }\n",
+    "new": "            landedFromDrawer() -> finish()\n            // The Style tab opened from its row in the list: back to that\n            // row, as from any section.\n            styleReturnsToSettings(viewModel.state.value.prefs) && currentSection == null -> {\n                selectTab(Tab.SETTINGS)\n                scrollRootTo(R.string.style_tab)\n            }\n"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/SettingsActivity.kt",
-    "old": "                    applySettingsSurface(state.prefs)\n                    // Night mode",
-    "new": "                    applySettingsTabs(state.prefs)\n                    applySettingsSurface(state.prefs)\n                    // Night mode"
+    "old": "                    adapter.updatePrefs(state.prefs)\n                    groupsPane?.refresh()\n                    bindPreviewPane(currentSection)\n                    applySettingsSurface(state.prefs)\n                    // Night mode recreates activities on its own; an accent\n                    // change has to ask, and only when it really changed.\n",
+    "new": "                    adapter.updatePrefs(state.prefs)\n                    groupsPane?.refresh()\n                    bindPreviewPane(currentSection)\n                    applySettingsTabs(state.prefs)\n                    applySettingsSurface(state.prefs)\n                    // Night mode recreates activities on its own; an accent\n                    // change has to ask, and only when it really changed.\n"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/SettingsActivity.kt",
-    "old": "        backCallback.isEnabled = section != null || searchActive || (styleFromList && currentTab == Tab.STYLE)\n\n        applyHeader(section)",
-    "new": "        applyHeader(section)"
+    "old": "        binding.tabSettings.isSelected = currentTab == Tab.SETTINGS\n        binding.tabStyle.isSelected = currentTab == Tab.STYLE\n        val section = currentSection\n        backCallback.isEnabled = section != null || searchActive || (styleFromList && currentTab == Tab.STYLE)\n\n        applyHeader(section)\n        showGroupsPane(onGroupsPage())\n\n",
+    "new": "        binding.tabSettings.isSelected = currentTab == Tab.SETTINGS\n        binding.tabStyle.isSelected = currentTab == Tab.STYLE\n        val section = currentSection\n        applyHeader(section)\n        showGroupsPane(onGroupsPage())\n\n"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/SettingsActivity.kt",
-    "old": "    private fun applyHeader(section: SettingsSection?) {",
-    "new": "    private fun styleReturnsToSettings(prefs: LauncherPrefs): Boolean =\n        currentTab == Tab.STYLE && (styleFromList || prefs.labsHideSettingsTabs)\n\n    private fun applySettingsTabs(prefs: LauncherPrefs) {\n        val backEnabled = currentSection != null || searchActive || styleReturnsToSettings(prefs)\n        if (backCallback.isEnabled != backEnabled) backCallback.isEnabled = backEnabled\n        val visible = currentSection == null && !prefs.labsHideSettingsTabs\n        if (binding.settingsTabs.isVisible != visible) {\n            binding.settingsTabs.isVisible = visible\n            applyListBottomPadding()\n            ViewCompat.requestApplyInsets(binding.root)\n            applyNavButtons()\n        }\n    }\n\n    private fun applyHeader(section: SettingsSection?) {"
+    "old": "    // the pill stays where it is while it is typed into.\n    private var shownPage: Pair<Tab, Int?>? = null\n\n    private fun applyHeader(section: SettingsSection?) {\n        val root = section == null\n        binding.rootTitle.isVisible = root\n",
+    "new": "    // the pill stays where it is while it is typed into.\n    private var shownPage: Pair<Tab, Int?>? = null\n\n    private fun styleReturnsToSettings(prefs: LauncherPrefs): Boolean =\n        currentTab == Tab.STYLE && (styleFromList || prefs.labsHideSettingsTabs)\n\n    private fun applySettingsTabs(prefs: LauncherPrefs) {\n        val backEnabled = currentSection != null || searchActive || styleReturnsToSettings(prefs)\n        if (backCallback.isEnabled != backEnabled) backCallback.isEnabled = backEnabled\n        val visible = currentSection == null && !prefs.labsHideSettingsTabs\n        if (binding.settingsTabs.isVisible != visible) {\n            binding.settingsTabs.isVisible = visible\n            applyListBottomPadding()\n            ViewCompat.requestApplyInsets(binding.root)\n            applyNavButtons()\n        }\n    }\n\n    private fun applyHeader(section: SettingsSection?) {\n        val root = section == null\n        binding.rootTitle.isVisible = root\n"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/SettingsActivity.kt",
-    "old": "        if (binding.settingsTabs.isVisible != root) {\n            binding.settingsTabs.isVisible = root\n            ViewCompat.requestApplyInsets(binding.root)\n            applyNavButtons()\n        }",
-    "new": "        applySettingsTabs(viewModel.state.value.prefs)"
+    "old": "        binding.settingsToolbar.isVisible = !root\n        // The Settings/Style tabs belong to the two root lists; a section\n        // page gives their room to its list, and Back leads to them (#283).\n        if (binding.settingsTabs.isVisible != root) {\n            binding.settingsTabs.isVisible = root\n            ViewCompat.requestApplyInsets(binding.root)\n            applyNavButtons()\n        }\n        // A page opened from the main list takes the keyboard down, whether\n        // or not the pill still holds focus (a tap on a row can take it\n        // first). A section's own search brings it back up after this.\n",
+    "new": "        binding.settingsToolbar.isVisible = !root\n        // The Settings/Style tabs belong to the two root lists; a section\n        // page gives their room to its list, and Back leads to them (#283).\n        applySettingsTabs(viewModel.state.value.prefs)\n        // A page opened from the main list takes the keyboard down, whether\n        // or not the pill still holds focus (a tap on a row can take it\n        // first). A section's own search brings it back up after this.\n"
   },
   {
     "path": "app/src/main/res/values/strings.xml",
-    "old": "</resources>",
-    "new": "    <string name=\"oilnova_hide_settings_tabs\">Hide bottom settings tabs</string>\n    <string name=\"oilnova_hide_settings_tabs_summary\">Remove the Settings and Style tab bar. Style remains available in the settings list.</string>\n</resources>"
+    "old": "    <string name=\"oilnova_minimal_animations\">Minimal animations</string>\n    <string name=\"oilnova_minimal_animations_summary\">Keep only the icon scale feedback on press and release.</string>\n    <string name=\"oilnova_adaptive_content_scale\">Adaptive icon content scale</string>\n</resources>\n",
+    "new": "    <string name=\"oilnova_minimal_animations\">Minimal animations</string>\n    <string name=\"oilnova_minimal_animations_summary\">Keep only the icon scale feedback on press and release.</string>\n    <string name=\"oilnova_adaptive_content_scale\">Adaptive icon content scale</string>\n    <string name=\"oilnova_hide_settings_tabs\">Hide bottom settings tabs</string>\n    <string name=\"oilnova_hide_settings_tabs_summary\">Remove the Settings and Style tab bar. Style remains available in the settings list.</string>\n</resources>\n"
   },
   {
     "path": "app/src/main/res/values-ru/strings.xml",
-    "old": "</resources>",
-    "new": "    <string name=\"oilnova_hide_settings_tabs\">Скрыть нижнюю панель настроек</string>\n    <string name=\"oilnova_hide_settings_tabs_summary\">Скрывает вкладки «Настройки» и «Стиль». Стиль остаётся доступен из списка настроек.</string>\n</resources>"
+    "old": "    <string name=\"oilnova_minimal_animations\">Минимальные анимации</string>\n    <string name=\"oilnova_minimal_animations_summary\">Сохранять только сжатие значка при нажатии и восстановление размера при отпускании.</string>\n    <string name=\"oilnova_adaptive_content_scale\">Масштаб содержимого иконок</string>\n</resources>\n",
+    "new": "    <string name=\"oilnova_minimal_animations\">Минимальные анимации</string>\n    <string name=\"oilnova_minimal_animations_summary\">Сохранять только сжатие значка при нажатии и восстановление размера при отпускании.</string>\n    <string name=\"oilnova_adaptive_content_scale\">Масштаб содержимого иконок</string>\n    <string name=\"oilnova_hide_settings_tabs\">Скрыть нижнюю панель настроек</string>\n    <string name=\"oilnova_hide_settings_tabs_summary\">Скрывает вкладки «Настройки» и «Стиль». Стиль остаётся доступен из списка настроек.</string>\n</resources>\n"
   },
   {
     "path": "app/src/main/res/values-uk/strings.xml",
-    "old": "</resources>",
-    "new": "    <string name=\"oilnova_hide_settings_tabs\">Приховати нижню панель налаштувань</string>\n    <string name=\"oilnova_hide_settings_tabs_summary\">Приховує вкладки «Налаштування» та «Стиль». Стиль залишається доступним зі списку налаштувань.</string>\n</resources>"
+    "old": "    <string name=\"oilnova_minimal_animations\">Мінімальні анімації</string>\n    <string name=\"oilnova_minimal_animations_summary\">Зберігати лише стискання значка при натисканні та відновлення розміру при відпусканні.</string>\n    <string name=\"oilnova_adaptive_content_scale\">Масштаб вмісту значків</string>\n</resources>\n",
+    "new": "    <string name=\"oilnova_minimal_animations\">Мінімальні анімації</string>\n    <string name=\"oilnova_minimal_animations_summary\">Зберігати лише стискання значка при натисканні та відновлення розміру при відпусканні.</string>\n    <string name=\"oilnova_adaptive_content_scale\">Масштаб вмісту значків</string>\n    <string name=\"oilnova_hide_settings_tabs\">Приховати нижню панель налаштувань</string>\n    <string name=\"oilnova_hide_settings_tabs_summary\">Приховує вкладки «Налаштування» та «Стиль». Стиль залишається доступним зі списку налаштувань.</string>\n</resources>\n"
   }
 ]

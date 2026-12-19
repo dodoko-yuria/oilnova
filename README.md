@@ -20,16 +20,13 @@ Independent source patchset for [Kilonova](https://github.com/bezeza/Kilonova), 
 
 - **009 Stable navigation insets:** keep the navigation bar's reserved geometry during unlock and temporary hiding so desktop icons and dock do not jump. Preserve status-bar visibility, wallpaper, keyboard inset dispatch and the original window styling.
 
-- **012 Search links:** recognize HTTP(S) links in search. The link itself uses Android's normal resolver.
-- **013 Link handlers:** show all matching installed apps under Search with.
+- **012–013 Search links:** recognize HTTP(S) links and query installed activities for direct handlers.
 - **014 Style back button:** return from Style to the Settings list using the toolbar arrow.
-- **015 Link icon appearance:** use the launcher’s icon shape and scroll the handler row horizontally.
-
-- **017 Link result layout:** the first app icon leads the URL, with remaining handlers on the right. Icons retain their original appearance and fit without scrolling.
+- **015–019 Link results and compatibility:** show the first app on the left and other apps on the right, with a list dialog for additional apps. The URL stays on one line and can be swiped horizontally. Icons retain their original appearance. All launcher apps are offered, including hidden apps and enabled, unlocked private-space apps. Apps without a matching URL handler open normally after the URL is copied to the clipboard. Work-profile availability depends on Android profile permissions. Existing search, settings and animation patches are adapted to the pinned upstream.
 
 ## Build
 
-The initial baseline is pinned to Kilonova `v0.3.5-fork.1.1` (commit `2b8a78f16771bc6cca0992d69d1c30ee10c4d00d`). Changes are validated against exact source anchors. GitHub Actions runs unit tests and the release build on pushes to main, signs and verifies the APK, and publishes it alongside corresponding source via Releases. Version code is 10000 + run number to avoid downgrading earlier Oilnova builds.
+The initial baseline is pinned to Kilonova `v0.3.5-fork.1.7` (commit `e45673f555cabb1629d03eff13c7442f6a243505`). Changes are validated against exact source anchors. GitHub Actions runs unit tests and the release build on pushes to main, signs and verifies the APK, and publishes it alongside corresponding source via Releases. Version code is 10000 + run number to avoid downgrading earlier Oilnova builds.
 
 After recreating the repository, configure these Actions secrets with the **original** signing key to keep update compatibility:
 - OILNOVA_KEYSTORE_BASE64
