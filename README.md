@@ -24,6 +24,8 @@ Independent source patchset for [Kilonova](https://github.com/bezeza/Kilonova), 
 - **014 Style back button:** return from Style to the Settings list using the toolbar arrow.
 - **015–022 Link results and compatibility:** show the default or best matching app on the left and up to three other URL handlers on the right. The URL stays on one line and can be swiped horizontally. Icons retain their original appearance. Only activities matching the URL are offered; the full installed-app list, overflow count and clipboard fallback are removed. A tap sends the URL directly to the selected activity. Package-scoped queries also check declared handlers that Android may omit from the global web-link query. Link icons use equal visual sizes. Android may limit which apps support a given link.
 
+- **023 Fast link results:** show the system's link handlers immediately in the background search tier, then check other installed packages after 120 ms of inactivity. Cancel obsolete searches and cache complete results for up to 15 seconds while the app list is unchanged.
+
 ## Build
 
 The initial baseline is pinned to Kilonova `v0.3.5-fork.1.7` (commit `e45673f555cabb1629d03eff13c7442f6a243505`). Changes are validated against exact source anchors. GitHub Actions runs unit tests and the release build on pushes to main, signs and verifies the APK, and publishes it alongside corresponding source via Releases. Version code is 10000 + run number to avoid downgrading earlier Oilnova builds.
