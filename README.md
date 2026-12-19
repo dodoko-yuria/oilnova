@@ -22,7 +22,7 @@ Independent source patchset for [Kilonova](https://github.com/bezeza/Kilonova), 
 
 - **012–013 Search links:** recognize HTTP(S) links and query installed activities for direct handlers.
 - **014 Style back button:** return from Style to the Settings list using the toolbar arrow.
-- **015–021 Link results and compatibility:** show the default or best matching app on the left and up to three other URL handlers on the right. The URL stays on one line and can be swiped horizontally. Icons retain their original appearance. Only activities matching the URL are offered; the full installed-app list, overflow count and clipboard fallback are removed. A tap sends the URL directly to the selected activity. Android may limit which apps support a given link.
+- **015–022 Link results and compatibility:** show the default or best matching app on the left and up to three other URL handlers on the right. The URL stays on one line and can be swiped horizontally. Icons retain their original appearance. Only activities matching the URL are offered; the full installed-app list, overflow count and clipboard fallback are removed. A tap sends the URL directly to the selected activity. Package-scoped queries also check declared handlers that Android may omit from the global web-link query. Link icons use equal visual sizes. Android may limit which apps support a given link.
 
 ## Build
 
