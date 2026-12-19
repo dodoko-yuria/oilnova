@@ -1,0 +1,17 @@
+[
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/SearchController.kt",
+    "old": "        }\n    }\n\n    private fun adapterCallbacks(surface: Surface) = SearchResultsAdapter.Callbacks(\n        onApp = { view, app ->\n            onLaunchApp(view, app)\n",
+    "new": "        }\n    }\n\n    private fun handleSearchLink(\n        surface: Surface,\n        url: String,\n        handler: com.supernova.launcher.search.LinkHandler?\n    ) {\n        val app = handler?.app\n        val opened = if (handler == null || handler.acceptsUrl) {\n            openSearchLink(binding.root.context, url, handler, onOpenUri)\n        } else {\n            false\n        }\n        if (opened) {\n            surface.dismiss()\n        } else if (app != null) {\n            copyToClipboard(url)\n            onLaunchApp(null, app)\n            surface.afterLaunch()\n        } else {\n            Toast.makeText(binding.root.context, R.string.launch_failed, Toast.LENGTH_SHORT).show()\n        }\n    }\n\n    private fun adapterCallbacks(surface: Surface) = SearchResultsAdapter.Callbacks(\n        onApp = { view, app ->\n            onLaunchApp(view, app)\n"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/SearchController.kt",
+    "old": "        onWeb = { web ->\n            if (onOpenUri(web.provider.searchUrl(web.query), null)) surface.dismiss()\n        },\n        onLink = { url, handler ->\n            val app = handler?.app\n            val opened = if (handler == null || handler.acceptsUrl) {\n                openSearchLink(binding.root.context, url, handler, onOpenUri)\n            } else {\n                false\n            }\n            if (opened) {\n                surface.dismiss()\n            } else if (app != null) {\n                copyToClipboard(url)\n                onLaunchApp(null, app)\n                surface.afterLaunch()\n            } else {\n                Toast.makeText(binding.root.context, R.string.launch_failed, Toast.LENGTH_SHORT).show()\n            }\n        },\n        onCopyCalculation = ::copyToClipboard,\n        onFrequentApp = { view, app ->\n            onLaunchApp(view, app)\n",
+    "new": "        onWeb = { web ->\n            if (onOpenUri(web.provider.searchUrl(web.query), null)) surface.dismiss()\n        },\n        onLink = { url, handler -> handleSearchLink(surface, url, handler) },\n        onCopyCalculation = ::copyToClipboard,\n        onFrequentApp = { view, app ->\n            onLaunchApp(view, app)\n"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/SearchResultsAdapter.kt",
+    "old": "            return row\n        }\n    }\n    androidx.appcompat.app.AlertDialog.Builder(context)\n        .setTitle(R.string.search_with)\n        .setAdapter(adapter) { _, position -> callbacks.onLink(link.url, link.handlers[position]) }\n        .show()\n",
+    "new": "            return row\n        }\n    }\n    com.google.android.material.dialog.MaterialAlertDialogBuilder(context)\n        .setTitle(R.string.search_with)\n        .setAdapter(adapter) { _, position -> callbacks.onLink(link.url, link.handlers[position]) }\n        .show()\n"
+  }
+]
