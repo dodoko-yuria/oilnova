@@ -1,0 +1,12 @@
+[
+  {
+    "path": "app/src/main/java/com/supernova/launcher/data/Pref.kt",
+    "old": "                val field = descriptor.getElementName(index)\n                if (field == \"oilnovaPrefs\" &&\n                    descriptor.serialName == LauncherPrefs.serializer().descriptor.serialName\n                ) {\n                    current = null\n                    return index\n                }\n                current = Pref.forField(field)?.stored(values) ?: continue\n                return index",
+    "new": "                val field = descriptor.getElementName(index)\n                val grouped = field == \"oilnovaPrefs\" &&\n                    descriptor.serialName == LauncherPrefs.serializer().descriptor.serialName\n                current = if (grouped) null else Pref.forField(field)?.stored(values)\n                if (grouped || current != null) return index"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/search/SearchOrchestrator.kt",
+    "old": "                            if (onPreview != null || async != retained) {\n                                batch.firstOrNull { (index, _) -> active[index].id == ShortcutSearchProvider.ID }\n                                    ?.second?.let { shortcuts = it.filterIsInstance<SearchResult.Shortcut>() }\n                                onResults(sectioned(immediate + async))\n                            }",
+    "new": "                            val changed = onPreview != null || async != retained\n                            val freshShortcuts = batch.firstOrNull { (index, _) ->\n                                active[index].id == ShortcutSearchProvider.ID\n                            }?.second?.filterIsInstance<SearchResult.Shortcut>()\n                            // Refresh the cache even when the visible rows did not change.\n                            // Keep the last useful cache for unrelated empty searches.\n                            if (changed || !freshShortcuts.isNullOrEmpty()) {\n                                freshShortcuts?.let { shortcuts = it }\n                            }\n                            if (changed) onResults(sectioned(immediate + async))"
+  }
+]
