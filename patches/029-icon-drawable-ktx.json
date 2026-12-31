@@ -1,0 +1,12 @@
+[
+  {
+    "path": "app/src/main/java/com/supernova/launcher/data/IconRenderer.kt",
+    "old": "else BitmapDrawable(resources, flat)",
+    "new": "else flat.toDrawable(resources)"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/data/IconRenderer.kt",
+    "old": "else BitmapDrawable(resources, bitmap)",
+    "new": "else bitmap.toDrawable(resources)"
+  }
+]
