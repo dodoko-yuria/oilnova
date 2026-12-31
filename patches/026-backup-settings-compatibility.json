@@ -1,0 +1,42 @@
+[
+  {
+    "path": "app/src/main/java/com/supernova/launcher/data/LauncherRepository.kt",
+    "old": "import kotlinx.serialization.json.Json\n",
+    "new": "import kotlinx.serialization.json.Json\nimport kotlinx.serialization.json.JsonObject\nimport kotlinx.serialization.json.decodeFromJsonElement\n"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/data/LauncherRepository.kt",
+    "old": "class LauncherRepository(private val context: Context) {",
+    "new": "// Older Oilnova backups stored these settings directly in prefs.\ninternal fun migrateOilnovaBackup(root: JsonObject): JsonObject {\n    val prefs = root[\"prefs\"] as? JsonObject ?: return root\n    val legacyFields = setOf(\n        \"drawerEdgeFade\", \"adaptiveContentScale\", \"minimalAnimations\", \"labsHideSettingsTabs\", \"labsEnabled\"\n    )\n    val legacy = prefs.filterKeys { it in legacyFields }\n    val nested = prefs[\"oilnovaPrefs\"]\n    return if (legacy.isEmpty() || (nested != null && nested !is JsonObject)) {\n        root\n    } else {\n        val grouped = nested as? JsonObject ?: JsonObject(emptyMap())\n        val updated = JsonObject((prefs - legacyFields) + (\"oilnovaPrefs\" to JsonObject(legacy + grouped)))\n        JsonObject(root + (\"prefs\" to updated))\n    }\n}\n\nclass LauncherRepository(private val context: Context) {"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/data/LauncherRepository.kt",
+    "old": "val payload = runCatching { json.decodeFromString<BackupPayload>(raw) }.getOrElse {",
+    "new": "val payload = runCatching {\n            val root = json.parseToJsonElement(raw).jsonObject\n            json.decodeFromJsonElement<BackupPayload>(migrateOilnovaBackup(root))\n        }.getOrElse {"
+  },
+  {
+    "path": "app/src/test/java/com/supernova/launcher/data/BackupRoundTripTest.kt",
+    "old": "import kotlinx.serialization.json.Json\n",
+    "new": "import kotlinx.serialization.json.Json\nimport kotlinx.serialization.json.jsonObject\n"
+  },
+  {
+    "path": "app/src/test/java/com/supernova/launcher/data/BackupRoundTripTest.kt",
+    "old": "        labsEnabled = true,\n        labsShowComponent = true,\n        labsExportPng = true,\n        labsBigGrid = true",
+    "new": "        labsShowComponent = true,\n        labsExportPng = true,\n        labsBigGrid = true,\n        oilnovaPrefs = OilnovaPrefs(\n            drawerEdgeFade = true,\n            adaptiveContentScale = 110,\n            minimalAnimations = true,\n            labsHideSettingsTabs = true,\n            labsEnabled = true\n        )"
+  },
+  {
+    "path": "app/src/test/java/com/supernova/launcher/data/BackupRoundTripTest.kt",
+    "old": "        val fieldCount = LauncherPrefs::class.primaryConstructor!!.parameters.size",
+    "new": "        val fieldCount = LauncherPrefs::class.primaryConstructor!!.parameters.size - 1 +\n            OilnovaPrefs::class.primaryConstructor!!.parameters.size"
+  },
+  {
+    "path": "app/src/test/java/com/supernova/launcher/data/BackupRoundTripTest.kt",
+    "old": "    @Test\n    fun writeAllPersistsOneKeyPerPrefsField() {",
+    "new": "    @Test\n    fun oldFlatOilnovaSettingsAreRestored() {\n        val raw = \"\"\"\n            {\"exportedAtEpochMs\":1,\"model\":{},\"prefs\":{\n                \"drawerEdgeFade\":true,\"adaptiveContentScale\":110,\n                \"minimalAnimations\":true,\"labsHideSettingsTabs\":true,\"labsEnabled\":true\n            }}\n        \"\"\".trimIndent()\n        val migrated = migrateOilnovaBackup(json.parseToJsonElement(raw).jsonObject)\n        val restored = json.decodeFromString<BackupPayload>(migrated.toString())\n        assertEquals(\n            OilnovaPrefs(\n                drawerEdgeFade = true,\n                adaptiveContentScale = 110,\n                minimalAnimations = true,\n                labsHideSettingsTabs = true,\n                labsEnabled = true\n            ),\n            restored.prefs.oilnovaPrefs\n        )\n    }\n\n    @Test\n    fun writeAllPersistsOneKeyPerPrefsField() {"
+  },
+  {
+    "path": "app/src/test/java/com/supernova/launcher/data/BackupRoundTripTest.kt",
+    "old": "        assertEquals(prefs.drawerGroups, target[Pref.drawerGroups.key])",
+    "new": "        assertEquals(prefs.drawerGroups, target[Pref.drawerGroups.key])\n        assertEquals(true, target[Pref.drawerEdgeFade.key])\n        assertEquals(110, target[Pref.adaptiveContentScale.key])\n        assertEquals(true, target[Pref.minimalAnimations.key])\n        assertEquals(true, target[Pref.labsHideSettingsTabs.key])\n        assertEquals(true, target[Pref.labsEnabled.key])"
+  }
+]
