@@ -16,8 +16,8 @@
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/LauncherActivity.kt",
-    "old": "            return\n        }\n        val host = window ?: binding.root\n        val snackbar = Snackbar\n            .make(host, R.string.item_removed, UNDO_DURATION_MS)\n            .setAction(R.string.undo) {\n                val before = viewModel.state.value.model\n                if (dissolved != null) {\n",
-    "new": "            return\n        }\n        val host = window ?: binding.root\n        val snackbar = makeSnackbar(host, R.string.item_removed, UNDO_DURATION_MS)\n            .setAction(R.string.undo) {\n                val before = viewModel.state.value.model\n                if (dissolved != null) {\n"
+    "old": "        undoBar.show(host, getString(R.string.item_removed), UNDO_DURATION_MS, undo) { bar ->",
+    "new": "        undoBar.show(\n            host, getString(R.string.item_removed), UNDO_DURATION_MS, undo,\n            animate = Animations.enabled(viewModel.state.value.prefs)\n        ) { bar ->"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/LauncherActivity.kt",
@@ -26,13 +26,23 @@
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/LauncherActivity.kt",
-    "old": "                removed.widgets.forEach(widgets::releaseWidget)\n                return@removePageWithItems\n            }\n            val snackbar = Snackbar.make(binding.root, R.string.page_removed, UNDO_DURATION_MS)\n                .setAction(R.string.undo) {\n                    viewModel.restorePage(removed)\n                    followRemovedPages(count, removed.page)\n",
-    "new": "                removed.widgets.forEach(widgets::releaseWidget)\n                return@removePageWithItems\n            }\n            val snackbar = makeSnackbar(binding.root, R.string.page_removed, UNDO_DURATION_MS)\n                .setAction(R.string.undo) {\n                    viewModel.restorePage(removed)\n                    followRemovedPages(count, removed.page)\n"
+    "old": "            undoBar.show(binding.root, getString(R.string.page_removed), UNDO_DURATION_MS, undo) { bar ->",
+    "new": "            undoBar.show(\n                binding.root, getString(R.string.page_removed), UNDO_DURATION_MS, undo,\n                animate = Animations.enabled(viewModel.state.value.prefs)\n            ) { bar ->"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/LauncherActivity.kt",
-    "old": "        } else {\n            resources.getQuantityString(R.plurals.moved_to_drawer_left_behind, move.leftBehind, move.leftBehind)\n        }\n        val snackbar = Snackbar.make(binding.root, text, UNDO_DURATION_MS)\n            .setAction(R.string.undo) { viewModel.undoFolderMove(move) }\n        if (binding.dockBar.isVisible) snackbar.anchorView = binding.dockBar\n        val page = move.items.firstNotNullOfOrNull { it.desktopPage() }\n",
-    "new": "        } else {\n            resources.getQuantityString(R.plurals.moved_to_drawer_left_behind, move.leftBehind, move.leftBehind)\n        }\n        val snackbar = makeSnackbar(binding.root, text, UNDO_DURATION_MS)\n            .setAction(R.string.undo) { viewModel.undoFolderMove(move) }\n        if (binding.dockBar.isVisible) snackbar.anchorView = binding.dockBar\n        val page = move.items.firstNotNullOfOrNull { it.desktopPage() }\n"
+    "old": "        undoBar.show(binding.root, text, UNDO_DURATION_MS, undo) { bar ->",
+    "new": "        undoBar.show(\n            binding.root, text, UNDO_DURATION_MS, undo,\n            animate = Animations.enabled(viewModel.state.value.prefs)\n        ) { bar ->"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/UndoBar.kt",
+    "old": "    fun show(host: View, text: CharSequence, duration: Int, entry: Entry, setup: (Snackbar) -> Unit = {}) {",
+    "new": "    fun show(\n        host: View, text: CharSequence, duration: Int, entry: Entry, animate: Boolean = true,\n        setup: (Snackbar) -> Unit = {}\n    ) {"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/UndoBar.kt",
+    "old": "        val bar = Snackbar.make(host, text, duration)",
+    "new": "        val barContext = if (animate) host.context else\n            android.view.ContextThemeWrapper(host.context, R.style.ThemeOverlay_Oilnova_InstantSnackbar)\n        val bar = Snackbar.make(barContext, host, text, duration)"
   },
   {
     "path": "app/src/main/res/values/themes.xml",

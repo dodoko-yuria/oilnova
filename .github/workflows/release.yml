@@ -1,7 +1,5 @@
 name: Oilnova release
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: write
@@ -13,8 +11,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      UPSTREAM_REF: e45673f555cabb1629d03eff13c7442f6a243505
-      UPSTREAM_TAG: v0.3.5-fork.1.7
+      UPSTREAM_REF: 873191476f9c690ccc65f9764ae3c98c2910c36c
+      UPSTREAM_TAG: v0.3.6-fork.1.11
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -38,7 +36,7 @@ jobs:
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
       - name: Unit tests and unsigned build
         working-directory: upstream
-        run: bash gradlew --no-daemon :app:testDebugUnitTest :app:assembleRelease
+        run: bash gradlew --no-daemon :app:testDebugUnitTest detekt lintDebug :app:assembleDebug :app:assembleRelease
       - name: Sign release
         env:
           KEYSTORE_BASE64: ${{ secrets.OILNOVA_KEYSTORE_BASE64 }}

@@ -16,18 +16,18 @@
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/ui/SearchResultsAdapter.kt",
-    "old": "        is Row.AppGrid -> TYPE_GRID\n        is Row.Top -> TYPE_TOP\n        is Row.ProviderIcons -> TYPE_PROVIDER_ICONS\n        Row.RecentHeader -> TYPE_RECENT_HEADER\n        is Row.Recent -> TYPE_ROW\n        is Row.Result -> when (row.result) {\n",
-    "new": "        is Row.AppGrid -> TYPE_GRID\n        is Row.Top -> TYPE_TOP\n        is Row.ProviderIcons -> TYPE_PROVIDER_ICONS\n        is Row.LinkHandlers -> TYPE_LINK_HANDLERS\n        Row.RecentHeader -> TYPE_RECENT_HEADER\n        is Row.Recent -> TYPE_ROW\n        is Row.Result -> when (row.result) {\n"
+    "old": "        is Row.AppGrid -> TYPE_GRID\n        is Row.Top -> TYPE_TOP\n        is Row.ProviderIcons -> TYPE_PROVIDER_ICONS\n        Row.RecentHeader -> TYPE_RECENT_HEADER\n        is Row.Recent -> TYPE_ROW\n        is Row.Result -> resultType(row.result)\n",
+    "new": "        is Row.AppGrid -> TYPE_GRID\n        is Row.Top -> TYPE_TOP\n        is Row.ProviderIcons -> TYPE_PROVIDER_ICONS\n        is Row.LinkHandlers -> TYPE_LINK_HANDLERS\n        Row.RecentHeader -> TYPE_RECENT_HEADER\n        is Row.Recent -> TYPE_ROW\n        is Row.Result -> resultType(row.result)\n"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/ui/SearchResultsAdapter.kt",
-    "old": "                maxLines = 1\n                setPadding((16 * density).toInt(), (4 * density).toInt(), (16 * density).toInt(), 0)\n            }) as FlowLayout)\n            TYPE_PROVIDER_ICONS -> ProviderIconsHolder(fullWidth(FrequentAppsRowView(parent.context)) as FrequentAppsRowView)\n            TYPE_FREQUENT -> FrequentHolder(fullWidth(FrequentAppsRowView(parent.context)) as FrequentAppsRowView)\n            else -> RowHolder(ItemSearchRowBinding.inflate(inflater, parent, false))\n",
-    "new": "                maxLines = 1\n                setPadding((16 * density).toInt(), (4 * density).toInt(), (16 * density).toInt(), 0)\n            }) as FlowLayout)\n            TYPE_LINK_HANDLERS -> LinkHandlersHolder(fullWidth(FlowLayout(parent.context)) as FlowLayout)\n            TYPE_PROVIDER_ICONS -> ProviderIconsHolder(fullWidth(FrequentAppsRowView(parent.context)) as FrequentAppsRowView)\n            TYPE_FREQUENT -> FrequentHolder(fullWidth(FrequentAppsRowView(parent.context)) as FrequentAppsRowView)\n            else -> RowHolder(ItemSearchRowBinding.inflate(inflater, parent, false))\n"
+    "old": "            TYPE_SHORTCUTS -> ShortcutsHolder(fullWidth(FlowLayout(parent.context).apply {\n                maxLines = 1\n                setPadding((16 * density).toInt(), (4 * density).toInt(), (16 * density).toInt(), 0)\n            }) as FlowLayout)\n            TYPE_PROVIDER_ICONS -> ProviderIconsHolder(fullWidth(FrequentAppsRowView(parent.context)) as FrequentAppsRowView)\n            TYPE_FREQUENT -> FrequentHolder(fullWidth(FrequentAppsRowView(parent.context)) as FrequentAppsRowView)\n            TYPE_APP_TABS -> AppTabsHolder(fullWidth(SearchAppTabsView(parent.context)) as SearchAppTabsView)\n            else -> RowHolder(ItemSearchRowBinding.inflate(inflater, parent, false))\n",
+    "new": "            TYPE_SHORTCUTS -> ShortcutsHolder(fullWidth(FlowLayout(parent.context).apply {\n                maxLines = 1\n                setPadding((16 * density).toInt(), (4 * density).toInt(), (16 * density).toInt(), 0)\n            }) as FlowLayout)\n            TYPE_LINK_HANDLERS -> LinkHandlersHolder(fullWidth(FlowLayout(parent.context)) as FlowLayout)\n            TYPE_PROVIDER_ICONS -> ProviderIconsHolder(fullWidth(FrequentAppsRowView(parent.context)) as FrequentAppsRowView)\n            TYPE_FREQUENT -> FrequentHolder(fullWidth(FrequentAppsRowView(parent.context)) as FrequentAppsRowView)\n            TYPE_APP_TABS -> AppTabsHolder(fullWidth(SearchAppTabsView(parent.context)) as SearchAppTabsView)\n            else -> RowHolder(ItemSearchRowBinding.inflate(inflater, parent, false))\n"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/ui/SearchResultsAdapter.kt",
-    "old": "            is Row.Frequent -> (holder as FrequentHolder).bind(row.apps)\n            is Row.Shortcuts -> (holder as ShortcutsHolder).bind(row.pills)\n            is Row.ProviderIcons -> (holder as ProviderIconsHolder).bind(row.query)\n            Row.RecentHeader -> (holder as RecentHeaderHolder).bind()\n            is Row.Recent -> (holder as RowHolder).bindRecent(row.query)\n            Row.Divider -> (holder as DividerHolder).bind()\n",
-    "new": "            is Row.Frequent -> (holder as FrequentHolder).bind(row.apps)\n            is Row.Shortcuts -> (holder as ShortcutsHolder).bind(row.pills)\n            is Row.ProviderIcons -> (holder as ProviderIconsHolder).bind(row.query)\n            is Row.LinkHandlers -> (holder as LinkHandlersHolder).bind(row.link)\n            Row.RecentHeader -> (holder as RecentHeaderHolder).bind()\n            is Row.Recent -> (holder as RowHolder).bindRecent(row.query)\n            Row.Divider -> (holder as DividerHolder).bind()\n"
+    "old": "            is Row.ProviderIcons -> (holder as ProviderIconsHolder).bind(row.query)\n            Row.RecentHeader -> (holder as RecentHeaderHolder).bind()\n",
+    "new": "            is Row.ProviderIcons -> (holder as ProviderIconsHolder).bind(row.query)\n            is Row.LinkHandlers -> (holder as LinkHandlersHolder).bind(row.link)\n            Row.RecentHeader -> (holder as RecentHeaderHolder).bind()\n"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/ui/SearchResultsAdapter.kt",
@@ -41,8 +41,8 @@
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/ui/SearchResultsAdapter.kt",
-    "old": "    private fun gridSideDp(): Int = maxOf(GRID_SIDE_DP, prefs?.drawerPaddingH ?: 0)\n\n    private companion object {\n        const val LINK_BUTTON_DP = 48\n        const val LINK_PADDING_DP = 8\n        const val LINK_STRIP_FRACTION = 0.42f\n        const val GRID_SIDE_DP = 8\n        const val ACTION_TAG = \"contact-action\"\n        const val TYPE_ROW = 0\n",
-    "new": "    private fun gridSideDp(): Int = maxOf(GRID_SIDE_DP, prefs?.drawerPaddingH ?: 0)\n\n    private companion object {\n        const val TYPE_LINK_HANDLERS = 12\n        const val GRID_SIDE_DP = 8\n        const val ACTION_TAG = \"contact-action\"\n        const val TYPE_ROW = 0\n"
+    "old": "    private fun gridSideDp(): Int = prefs?.drawerPaddingH ?: 0\n\n    private companion object {\n        const val LINK_BUTTON_DP = 48\n        const val LINK_PADDING_DP = 8\n        const val LINK_STRIP_FRACTION = 0.42f\n        const val ACTION_TAG = \"contact-action\"\n        const val TYPE_ROW = 0\n",
+    "new": "    private fun gridSideDp(): Int = prefs?.drawerPaddingH ?: 0\n\n    private companion object {\n        const val TYPE_LINK_HANDLERS = 13\n        const val ACTION_TAG = \"contact-action\"\n        const val TYPE_ROW = 0\n"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/ui/SearchResultsAdapter.kt",

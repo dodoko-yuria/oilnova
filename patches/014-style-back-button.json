@@ -1,37 +1,51 @@
 [
   {
     "path": "app/src/main/java/com/supernova/launcher/SettingsActivity.kt",
-    "old": "    // Header search over the whole catalogue; the index resolves lazily on\n    // first activation so plain settings visits never build it.\n    private var searchActive = false\n    // The Style tab was opened from its row in the Settings list, so Back\n    // returns there rather than closing Settings.\n    private var styleFromList = false\n    private val searchIndex by lazy { SettingsSearchIndex.build(this, viewModel) }\n\n    private val requestHomeRoleLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {\n",
-    "new": "    // Header search over the whole catalogue; the index resolves lazily on\n    // first activation so plain settings visits never build it.\n    private var searchActive = false\n    private val searchIndex by lazy { SettingsSearchIndex.build(this, viewModel) }\n\n    private val requestHomeRoleLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {\n"
+    "old": "    // Header search over the whole catalogue; the index resolves lazily on\n    // first activation so plain settings visits never build it.\n    private var searchActive = false\n    private val searchIndex by lazy { SettingsSearchIndex.build(this, viewModel) }\n",
+    "new": "    // Header search over the whole catalogue; the index resolves lazily on\n    // first activation so plain settings visits never build it.\n    private var searchActive = false\n    private val searchIndex by lazy { SettingsSearchIndex.build(this, viewModel) }\n",
+    "check_only": true
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/SettingsActivity.kt",
-    "old": "            landedFromDrawer() -> finish()\n            // The Style tab opened from its row in the list: back to that\n            // row, as from any section.\n            styleReturnsToSettings(viewModel.state.value.prefs) && currentSection == null -> {\n                selectTab(Tab.SETTINGS)\n                scrollRootTo(R.string.style_tab)\n            }\n",
-    "new": "            landedFromDrawer() -> finish()\n            // The Style tab opened from its row in the list: back to that\n            // row, as from any section.\n            styleReturnsToSettings() && currentSection == null -> {\n                selectTab(Tab.SETTINGS)\n                scrollRootTo(R.string.style_tab)\n            }\n"
+    "old": "            landedFromDrawer() -> finish()\n            styleReturnsToSettings(viewModel.state.value.prefs) -> {\n                selectTab(Tab.SETTINGS)\n                scrollRootTo(R.string.style_tab)\n            }\n",
+    "new": "            landedFromDrawer() -> finish()\n            styleReturnsToSettings() && currentSection == null -> {\n                selectTab(Tab.SETTINGS)\n                scrollRootTo(R.string.style_tab)\n            }\n"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/SettingsActivity.kt",
-    "old": "            }\n        )\n        binding.backButton.setOnClickListener {\n            if (searchActive || currentSection != null) navigateBack() else finish()\n        }\n        onBackPressedDispatcher.addCallback(this, backCallback)\n        binding.settingsSearchButton.setOnClickListener { setSearchActive(!searchActive) }\n",
-    "new": "            }\n        )\n        binding.backButton.setOnClickListener {\n            if (searchActive || currentSection != null || styleReturnsToSettings()) navigateBack() else finish()\n        }\n        onBackPressedDispatcher.addCallback(this, backCallback)\n        binding.settingsSearchButton.setOnClickListener { setSearchActive(!searchActive) }\n"
+    "old": "        binding.backButton.setOnClickListener {\n            if (searchActive || currentSection != null) navigateBack() else finish()\n        }\n",
+    "new": "        binding.backButton.setOnClickListener {\n            if (searchActive || currentSection != null || styleReturnsToSettings()) navigateBack() else finish()\n        }\n"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/SettingsActivity.kt",
-    "old": "                            subtitle = { getString(R.string.section_style_subtitle) },\n                            onClick = {\n                                selectTab(Tab.STYLE)\n                                styleFromList = true\n                                render()\n                            }\n                        )\n",
-    "new": "                            subtitle = { getString(R.string.section_style_subtitle) },\n                            onClick = {\n                                selectTab(Tab.STYLE)\n                                render()\n                            }\n                        )\n"
+    "old": "            subtitle = { getString(R.string.section_style_subtitle) },\n            onClick = { selectTab(Tab.STYLE) }\n",
+    "new": "            subtitle = { getString(R.string.section_style_subtitle) },\n            onClick = { selectTab(Tab.STYLE) }\n",
+    "check_only": true
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/SettingsActivity.kt",
-    "old": "    // the pill stays where it is while it is typed into.\n    private var shownPage: Pair<Tab, Int?>? = null\n\n    private fun styleReturnsToSettings(prefs: LauncherPrefs): Boolean =\n        currentTab == Tab.STYLE && (styleFromList || prefs.labsHideSettingsTabs)\n\n    private fun applySettingsTabs(prefs: LauncherPrefs) {\n        val backEnabled = currentSection != null || searchActive || styleReturnsToSettings(prefs)\n        if (backCallback.isEnabled != backEnabled) backCallback.isEnabled = backEnabled\n        val visible = currentSection == null && !prefs.labsHideSettingsTabs\n        if (binding.settingsTabs.isVisible != visible) {\n",
-    "new": "    // the pill stays where it is while it is typed into.\n    private var shownPage: Pair<Tab, Int?>? = null\n\n    private fun styleReturnsToSettings(): Boolean = currentTab == Tab.STYLE\n\n    private fun applySettingsTabs(prefs: LauncherPrefs) {\n        val backEnabled = currentSection != null || searchActive || styleReturnsToSettings()\n        if (backCallback.isEnabled != backEnabled) backCallback.isEnabled = backEnabled\n        val visible = currentSection == null && !prefs.labsHideSettingsTabs\n        if (binding.settingsTabs.isVisible != visible) {\n"
+    "old": "    private fun styleReturnsToSettings(prefs: LauncherPrefs): Boolean =\n        currentTab == Tab.STYLE && prefs.labsHideSettingsTabs\n\n    private fun applySettingsTabs(prefs: LauncherPrefs) {\n        val backEnabled = currentSection != null || searchActive || styleReturnsToSettings(prefs)\n",
+    "new": "    private fun styleReturnsToSettings(): Boolean = currentTab == Tab.STYLE\n\n    private fun applySettingsTabs(prefs: LauncherPrefs) {\n        val backEnabled = currentSection != null || searchActive || styleReturnsToSettings()\n"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/SettingsActivity.kt",
-    "old": "\n    private fun applyHeader(section: SettingsSection?) {\n        val root = section == null\n        binding.rootTitle.isVisible = root\n        binding.rootTitle.setText(if (currentTab == Tab.STYLE) R.string.style_tab else R.string.settings)\n        binding.rootSearch.isVisible = root\n        binding.settingsToolbar.isVisible = !root\n        // The Settings/Style tabs belong to the two root lists; a section\n        // page gives their room to its list, and Back leads to them (#283).\n        applySettingsTabs(viewModel.state.value.prefs)\n",
-    "new": "\n    private fun applyHeader(section: SettingsSection?) {\n        val root = section == null\n        val styleRoot = root && currentTab == Tab.STYLE\n        binding.rootTitle.isVisible = root && !styleRoot\n        binding.rootTitle.setText(R.string.settings)\n        binding.rootSearch.isVisible = root\n        binding.settingsToolbar.isVisible = !root || styleRoot\n        binding.settingsSearchButton.isVisible = !styleRoot\n        if (styleRoot) binding.settingsTitle.setText(R.string.style_tab)\n        // The Settings/Style tabs belong to the two root lists; a section\n        // page gives their room to its list, and Back leads to them (#283).\n        applySettingsTabs(viewModel.state.value.prefs)\n"
+    "old": "    private fun applyHeader(section: SettingsSection?) {\n        val root = section == null\n        val prefs = viewModel.state.value.prefs\n        tabSwipe.enabled = root && !searchActive && !prefs.labsHideSettingsTabs\n        applySettingsTabs(prefs)\n        binding.rootSearch.isVisible = root\n        binding.settingsToolbar.isVisible = !root\n",
+    "new": "    private fun applyHeader(section: SettingsSection?) {\n        val root = section == null\n        val prefs = viewModel.state.value.prefs\n        val styleRoot = root && currentTab == Tab.STYLE\n        binding.rootTitle.isVisible = root && !styleRoot\n        binding.rootTitle.setText(R.string.settings)\n        tabSwipe.enabled = root && !searchActive && !prefs.labsHideSettingsTabs\n        applySettingsTabs(prefs)\n        binding.rootSearch.isVisible = root\n        binding.settingsToolbar.isVisible = !root || styleRoot\n        binding.settingsSearchButton.isVisible = !styleRoot\n        if (styleRoot) binding.settingsTitle.setText(R.string.style_tab)\n"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/SettingsActivity.kt",
-    "old": "    }\n\n    private fun selectTab(tab: Tab) {\n        styleFromList = false\n        if (tab == currentTab) return\n        // A section's search lives in its toolbar, which the other tab\n        // doesn't show, so it ends here. A query in the pill stays: both\n",
-    "new": "    }\n\n    private fun selectTab(tab: Tab) {\n        if (tab == currentTab) return\n        // A section's search lives in its toolbar, which the other tab\n        // doesn't show, so it ends here. A query in the pill stays: both\n"
+    "old": "    private fun selectTab(tab: Tab) {\n        if (tab == currentTab) return",
+    "new": "    private fun selectTab(tab: Tab) {\n        if (tab == currentTab) return",
+    "check_only": true
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/SettingsActivity.kt",
+    "old": "        if (currentSection != null) setSearchActive(false)\n        currentTab = tab\n        currentSection = null\n        render()",
+    "new": "        if (currentSection != null) setSearchActive(false)\n        currentTab = tab\n        currentSection = null\n        render()",
+    "check_only": true
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/SettingsActivity.kt",
+    "old": "        backCallback.isEnabled = section != null || searchActive ||\n            styleReturnsToSettings(viewModel.state.value.prefs)",
+    "new": "        backCallback.isEnabled = section != null || searchActive || styleReturnsToSettings()"
   }
 ]

@@ -21,8 +21,8 @@
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/ui/DrawerController.kt",
-    "old": "        // sides pad each page instead (PageHolder), so a page effect still\n        // runs edge to edge.\n        binding.drawerPager.setPadding(0, topPad + listTopInset, 0, context.dp(18) + listInset + bottomPad)\n        // Rows fade out towards both ends of the list. The bottom fade takes\n        // in the navigation bar the list scrolls under, so a row is all but\n        // gone by the time it is behind the buttons.\n        for (list in listOf(binding.drawerRecycler, binding.drawerSearchResults)) {\n            list.fadeTop = context.dp(LIST_FADE_DP) + listTopInset\n            list.fadeBottom = context.dp(LIST_FADE_DP) + listInset\n        }\n        binding.drawerFastScroller.setPadding(\n            0,\n            context.dp(12) + topPad + listTopInset,\n",
-    "new": "        // sides pad each page instead (PageHolder), so a page effect still\n        // runs edge to edge.\n        binding.drawerPager.setPadding(0, topPad + listTopInset, 0, context.dp(18) + listInset + bottomPad)\n        applyEdgeFade(prefs)\n        binding.drawerFastScroller.setPadding(\n            0,\n            context.dp(12) + topPad + listTopInset,\n"
+    "old": "        // Rows fade out towards both ends of the list. The bottom fade takes\n        // in the navigation bar the list scrolls under, so a row is all but\n        // gone by the time it is behind the buttons.\n        for (list in listOf(binding.drawerRecycler, binding.drawerSearchResults)) {\n            list.fadeTop = context.dp(LIST_FADE_DP) + listTopInset\n            list.fadeBottom = context.dp(LIST_FADE_DP) + listInset\n        }\n",
+    "new": "        applyEdgeFade(prefs)\n"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/ui/DrawerController.kt",
@@ -36,17 +36,17 @@
   },
   {
     "path": "app/src/main/res/values/strings.xml",
-    "old": "    <string name=\"suggest_folder_action\">Put it there</string>\n    <string name=\"merge_folder\">Merge into…</string>\n    <string name=\"merge_folder_title\">Merge %1$s into</string>\n</resources>\n",
-    "new": "    <string name=\"suggest_folder_action\">Put it there</string>\n    <string name=\"merge_folder\">Merge into…</string>\n    <string name=\"merge_folder_title\">Merge %1$s into</string>\n    <string name=\"oilnova_drawer_edge_fade\">Fade list edges</string>\n    <string name=\"oilnova_drawer_edge_fade_summary\">Fade icons and search results near the top and bottom of the app drawer.</string>\n</resources>\n"
+    "old": "    <string name=\"suggest_folder_action\">Put it there</string>\n    <string name=\"merge_folder\">Merge into…</string>\n    <string name=\"merge_folder_title\">Merge %1$s into</string>",
+    "new": "    <string name=\"suggest_folder_action\">Put it there</string>\n    <string name=\"merge_folder\">Merge into…</string>\n    <string name=\"merge_folder_title\">Merge %1$s into</string>\n    <string name=\"oilnova_drawer_edge_fade\">Fade list edges</string>\n    <string name=\"oilnova_drawer_edge_fade_summary\">Fade icons and search results near the top and bottom of the app drawer.</string>"
   },
   {
     "path": "app/src/main/res/values-ru/strings.xml",
-    "old": "    <string name=\"suggest_folder_action\">Положить</string>\n    <string name=\"merge_folder\">Объединить с…</string>\n    <string name=\"merge_folder_title\">Объединить «%1$s» с</string>\n</resources>\n",
-    "new": "    <string name=\"suggest_folder_action\">Положить</string>\n    <string name=\"merge_folder\">Объединить с…</string>\n    <string name=\"merge_folder_title\">Объединить «%1$s» с</string>\n    <string name=\"oilnova_drawer_edge_fade\">Затемнение краёв списка</string>\n    <string name=\"oilnova_drawer_edge_fade_summary\">Плавное исчезновение значков у верхнего и нижнего края списка приложений и результатов поиска.</string>\n</resources>\n"
+    "old": "    <string name=\"suggest_folder_action\">Положить</string>\n    <string name=\"merge_folder\">Объединить с…</string>\n    <string name=\"merge_folder_title\">Объединить «%1$s» с</string>",
+    "new": "    <string name=\"suggest_folder_action\">Положить</string>\n    <string name=\"merge_folder\">Объединить с…</string>\n    <string name=\"merge_folder_title\">Объединить «%1$s» с</string>\n    <string name=\"oilnova_drawer_edge_fade\">Затемнение краёв списка</string>\n    <string name=\"oilnova_drawer_edge_fade_summary\">Плавное исчезновение значков у верхнего и нижнего края списка приложений и результатов поиска.</string>"
   },
   {
     "path": "app/src/main/res/values-uk/strings.xml",
-    "old": "    <string name=\"suggest_folder_action\">Покласти</string>\n    <string name=\"merge_folder\">Об’єднати з…</string>\n    <string name=\"merge_folder_title\">Об’єднати «%1$s» з</string>\n</resources>\n",
-    "new": "    <string name=\"suggest_folder_action\">Покласти</string>\n    <string name=\"merge_folder\">Об’єднати з…</string>\n    <string name=\"merge_folder_title\">Об’єднати «%1$s» з</string>\n    <string name=\"oilnova_drawer_edge_fade\">Затемнення країв списку</string>\n    <string name=\"oilnova_drawer_edge_fade_summary\">Плавне зникнення значків біля верхнього й нижнього країв списку застосунків і результатів пошуку.</string>\n</resources>\n"
+    "old": "    <string name=\"suggest_folder_action\">Покласти</string>\n    <string name=\"merge_folder\">Об’єднати з…</string>\n    <string name=\"merge_folder_title\">Об’єднати «%1$s» з</string>",
+    "new": "    <string name=\"suggest_folder_action\">Покласти</string>\n    <string name=\"merge_folder\">Об’єднати з…</string>\n    <string name=\"merge_folder_title\">Об’єднати «%1$s» з</string>\n    <string name=\"oilnova_drawer_edge_fade\">Затемнення країв списку</string>\n    <string name=\"oilnova_drawer_edge_fade_summary\">Плавне зникнення значків біля верхнього й нижнього країв списку застосунків і результатів пошуку.</string>"
   }
 ]

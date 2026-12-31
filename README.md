@@ -28,7 +28,7 @@ Independent source patchset for [Kilonova](https://github.com/bezeza/Kilonova), 
 
 ## Build
 
-The initial baseline is pinned to Kilonova `v0.3.5-fork.1.7` (commit `e45673f555cabb1629d03eff13c7442f6a243505`). Changes are validated against exact source anchors. GitHub Actions runs unit tests and the release build on pushes to main, signs and verifies the APK, and publishes it alongside corresponding source via Releases. Version code is 10000 + run number to avoid downgrading earlier Oilnova builds.
+The baseline is pinned to the latest stable Kilonova release, `v0.3.6-fork.1.11` (commit `873191476f9c690ccc65f9764ae3c98c2910c36c`). Changes are validated against exact source anchors before they are applied. GitHub Actions runs unit, static-analysis, lint, build and emulator tests on pushes and pull requests. The release workflow repeats the build checks, signs and verifies the APK, and publishes it alongside the corresponding source via Releases. Version code is 10000 + run number to avoid downgrading earlier Oilnova builds.
 
 After recreating the repository, configure these Actions secrets with the **original** signing key to keep update compatibility:
 - OILNOVA_KEYSTORE_BASE64

@@ -1,67 +1,137 @@
 [
   {
     "path": "app/build.gradle.kts",
-    "old": "    defaultConfig {\n        // Fork: its own package name, so it installs beside the original Supernova\n        // (com.supernova.launcher). The namespace below stays: it names the classes.\n        applicationId = \"io.github.bezeza.kilonova\"\n        minSdk = 28\n        targetSdk = 36\n        // Fork: upstream's code times 100 plus the fork's own number; the name says both.\n",
-    "new": "    defaultConfig {\n        // Fork: its own package name, so it installs beside the original Supernova\n        // (com.supernova.launcher). The namespace below stays: it names the classes.\n        applicationId = \"io.github.dodoko_yuria.oilnova\"\n        minSdk = 28\n        targetSdk = 36\n        // Fork: upstream's code times 100 plus the fork's own number; the name says both.\n"
+    "old": "        applicationId = \"io.github.bezeza.kilonova\"",
+    "new": "        applicationId = \"io.github.dodoko_yuria.oilnova\""
   },
   {
     "path": "app/src/main/res/values/strings.xml",
-    "old": "<resources>\n    <string name=\"app_name\" translatable=\"false\">Kilonova</string>\n    <!-- The name the system shows (drawers, the default-home chooser, the\n         accessibility and notification-access lists); debug builds rename it. -->\n    <!-- Fork: told apart from the original on the home screen and in system lists. -->\n    <string name=\"app_label\" translatable=\"false\">Kilonova</string>\n    <string name=\"settings\">Settings</string>\n    <string name=\"default_launcher\">Default launcher</string>\n    <string name=\"add_page\">Add page</string>\n",
-    "new": "<resources>\n    <string name=\"app_name\" translatable=\"false\">Oilnova</string>\n    <!-- The name the system shows (drawers, the default-home chooser, the\n         accessibility and notification-access lists); debug builds rename it. -->\n    <!-- Fork: told apart from the original on the home screen and in system lists. -->\n    <string name=\"app_label\" translatable=\"false\">Oilnova</string>\n    <string name=\"settings\">Settings</string>\n    <string name=\"default_launcher\">Default launcher</string>\n    <string name=\"add_page\">Add page</string>\n"
+    "old": "<string name=\"app_name\" translatable=\"false\">Kilonova</string>",
+    "new": "<string name=\"app_name\" translatable=\"false\">Oilnova</string>"
   },
   {
     "path": "app/src/main/res/values/strings.xml",
-    "old": "    <string name=\"about_whats_new_none\">No release notes in this build.</string>\n    <string name=\"about_report_issue\">Report an issue</string>\n    <string name=\"about_report_issue_summary\">Opens a new issue on GitHub</string>\n    <string name=\"about_device_details\">Kilonova %1$s, Android %2$s (API %3$d), %4$s</string>\n    <string name=\"about_no_browser\">No app here opens links</string>\n    <string name=\"about_source\">Source code</string>\n    <!-- Fork: the source of this build, and where its issues go. -->\n    <string name=\"about_source_url\" translatable=\"false\">https://github.com/bezeza/Kilonova</string>\n    <string name=\"about_privacy\">Privacy policy</string>\n    <string name=\"about_privacy_summary\">No data collected; nothing leaves this phone</string>\n    <string name=\"about_privacy_url\" translatable=\"false\">https://github.com/tanujnotes/Supernova/blob/main/PRIVACY.md</string>\n",
-    "new": "    <string name=\"about_whats_new_none\">No release notes in this build.</string>\n    <string name=\"about_report_issue\">Report an issue</string>\n    <string name=\"about_report_issue_summary\">Opens a new issue on GitHub</string>\n    <string name=\"about_device_details\">Oilnova %1$s, Android %2$s (API %3$d), %4$s</string>\n    <string name=\"about_no_browser\">No app here opens links</string>\n    <string name=\"about_source\">Source code</string>\n    <!-- Fork: the source of this build, and where its issues go. -->\n    <string name=\"about_source_url\" translatable=\"false\">https://github.com/dodoko-yuria/oilnova</string>\n    <string name=\"about_privacy\">Privacy policy</string>\n    <string name=\"about_privacy_summary\">No data collected; nothing leaves this phone</string>\n    <string name=\"about_privacy_url\" translatable=\"false\">https://github.com/tanujnotes/Supernova/blob/main/PRIVACY.md</string>\n"
+    "old": "<string name=\"app_label\" translatable=\"false\">Kilonova</string>",
+    "new": "<string name=\"app_label\" translatable=\"false\">Oilnova</string>"
   },
   {
     "path": "app/src/main/res/values/strings.xml",
-    "old": "    <string name=\"crash_log_share_button\">Share</string>\n    <!-- Button: deletes the crash log. Keep it short. -->\n    <string name=\"crash_log_clear\">Clear</string>\n    <string name=\"crash_log_subject\">Kilonova crash log</string>\n    <string name=\"crash_log_share_failed\">Couldn\\'t share the crash log: %1$s</string>\n    <string name=\"about_license_text\">Kilonova is free software, released under the GNU Affero General Public License v3.0. You may redistribute and modify it under the terms of that license; it comes with no warranty. The full text ships in the LICENSE file of the source repository.</string>\n    <string name=\"section_home_subtitle\">Grid, icons, labels and pages</string>\n",
-    "new": "    <string name=\"crash_log_share_button\">Share</string>\n    <!-- Button: deletes the crash log. Keep it short. -->\n    <string name=\"crash_log_clear\">Clear</string>\n    <string name=\"crash_log_subject\">Oilnova crash log</string>\n    <string name=\"crash_log_share_failed\">Couldn\\'t share the crash log: %1$s</string>\n    <string name=\"about_license_text\">Kilonova is free software, released under the GNU Affero General Public License v3.0. You may redistribute and modify it under the terms of that license; it comes with no warranty. The full text ships in the LICENSE file of the source repository.</string>\n    <string name=\"section_home_subtitle\">Grid, icons, labels and pages</string>\n"
+    "old": "<string name=\"action_shortcut_label\">Kilonova action</string>",
+    "new": "<string name=\"action_shortcut_label\">Oilnova action</string>"
   },
   {
     "path": "app/src/main/res/values/strings.xml",
-    "old": "    <!-- Group labels on the grouped settings pages (the root list and Style). -->\n    <string name=\"settings_group_screens\">Screens</string>\n    <string name=\"settings_group_customize\">Customize</string>\n    <string name=\"settings_group_app\" translatable=\"false\">Kilonova</string>\n    <string name=\"style_group_theme\">Theme</string>\n    <string name=\"style_group_surfaces\">Surfaces</string>\n    <string name=\"style_tab\">Style</string>\n",
-    "new": "    <!-- Group labels on the grouped settings pages (the root list and Style). -->\n    <string name=\"settings_group_screens\">Screens</string>\n    <string name=\"settings_group_customize\">Customize</string>\n    <string name=\"settings_group_app\" translatable=\"false\">Oilnova</string>\n    <string name=\"style_group_theme\">Theme</string>\n    <string name=\"style_group_surfaces\">Surfaces</string>\n    <string name=\"style_tab\">Style</string>\n"
+    "old": "<string name=\"about_device_details\">Kilonova %1$s, Android %2$s (API %3$d), %4$s</string>",
+    "new": "<string name=\"about_device_details\">Oilnova %1$s, Android %2$s (API %3$d), %4$s</string>"
   },
   {
     "path": "app/src/main/res/values/strings.xml",
-    "old": "    <string name=\"action_open_feed\">Feed page</string>\n    <string name=\"action_voice_search\">Voice search</string>\n    <string name=\"action_private_space\">Private space</string>\n    <string name=\"settings_launcher_label\">Kilonova Settings</string>\n    <string name=\"lock_method\">Screen lock method</string>\n    <string name=\"lock_method_accessibility\">Accessibility service</string>\n    <string name=\"lock_method_device_admin\">Device admin</string>\n",
-    "new": "    <string name=\"action_open_feed\">Feed page</string>\n    <string name=\"action_voice_search\">Voice search</string>\n    <string name=\"action_private_space\">Private space</string>\n    <string name=\"settings_launcher_label\">Oilnova Settings</string>\n    <string name=\"lock_method\">Screen lock method</string>\n    <string name=\"lock_method_accessibility\">Accessibility service</string>\n    <string name=\"lock_method_device_admin\">Device admin</string>\n"
+    "old": "<string name=\"about_source_url\" translatable=\"false\">https://github.com/bezeza/Kilonova</string>",
+    "new": "<string name=\"about_source_url\" translatable=\"false\">https://github.com/dodoko-yuria/oilnova</string>"
+  },
+  {
+    "path": "app/src/main/res/values/strings.xml",
+    "old": "<string name=\"crash_log_subject\">Kilonova crash log</string>",
+    "new": "<string name=\"crash_log_subject\">Oilnova crash log</string>"
+  },
+  {
+    "path": "app/src/main/res/values/strings.xml",
+    "old": "<string name=\"settings_group_app\" translatable=\"false\">Kilonova</string>",
+    "new": "<string name=\"settings_group_app\" translatable=\"false\">Oilnova</string>"
+  },
+  {
+    "path": "app/src/main/res/values/strings.xml",
+    "old": "<string name=\"settings_launcher_label\">Kilonova Settings</string>",
+    "new": "<string name=\"settings_launcher_label\">Oilnova Settings</string>"
+  },
+  {
+    "path": "app/src/main/res/values/strings.xml",
+    "old": "<string name=\"lock_admin_explanation\">Allows Kilonova to lock the screen. It never wipes data or manages passwords.</string>",
+    "new": "<string name=\"lock_admin_explanation\">Allows Oilnova to lock the screen. It never wipes data or manages passwords.</string>"
+  },
+  {
+    "path": "app/src/main/res/values/strings.xml",
+    "old": "<string name=\"onboarding_privacy_line\">Kilonova collects no data. Nothing leaves your phone.</string>",
+    "new": "<string name=\"onboarding_privacy_line\">Oilnova collects no data. Nothing leaves your phone.</string>"
+  },
+  {
+    "path": "app/src/main/res/values/strings.xml",
+    "old": "<string name=\"restart_launcher_q\">Restart Kilonova?</string>",
+    "new": "<string name=\"restart_launcher_q\">Restart Oilnova?</string>"
   },
   {
     "path": "app/src/main/res/values-ru/strings.xml",
-    "old": "    <string name=\"about_whats_new_none\">В этой сборке нет заметок о выпуске.</string>\n    <string name=\"about_report_issue\">Сообщить об ошибке</string>\n    <string name=\"about_report_issue_summary\">Открывает новое обращение на GitHub</string>\n    <string name=\"about_device_details\">Kilonova %1$s, Android %2$s (API %3$d), %4$s</string>\n    <string name=\"about_no_browser\">Нет приложения, открывающего ссылки</string>\n    <string name=\"about_source\">Исходный код</string>\n    <string name=\"about_privacy\">Политика конфиденциальности</string>\n",
-    "new": "    <string name=\"about_whats_new_none\">В этой сборке нет заметок о выпуске.</string>\n    <string name=\"about_report_issue\">Сообщить об ошибке</string>\n    <string name=\"about_report_issue_summary\">Открывает новое обращение на GitHub</string>\n    <string name=\"about_device_details\">Oilnova %1$s, Android %2$s (API %3$d), %4$s</string>\n    <string name=\"about_no_browser\">Нет приложения, открывающего ссылки</string>\n    <string name=\"about_source\">Исходный код</string>\n    <string name=\"about_privacy\">Политика конфиденциальности</string>\n"
+    "old": "<string name=\"action_shortcut_label\">Действие Kilonova</string>",
+    "new": "<string name=\"action_shortcut_label\">Действие Oilnova</string>"
   },
   {
     "path": "app/src/main/res/values-ru/strings.xml",
-    "old": "    <string name=\"crash_log_share\">Отправить журнал сбоев</string>\n    <string name=\"crash_log_share_button\">Отправить</string>\n    <string name=\"crash_log_clear\">Очистить</string>\n    <string name=\"crash_log_subject\">Журнал сбоев Kilonova</string>\n    <string name=\"crash_log_share_failed\">Не удалось отправить журнал сбоев: %1$s</string>\n    <string name=\"about_license_text\">Kilonova — свободное программное обеспечение, выпущенное под лицензией GNU Affero General Public License v3.0. Вы можете распространять и изменять его на условиях этой лицензии; оно поставляется без каких-либо гарантий. Полный текст находится в файле LICENSE в репозитории с исходным кодом.</string>\n    <string name=\"section_home_subtitle\">Сетка, значки, подписи и страницы</string>\n",
-    "new": "    <string name=\"crash_log_share\">Отправить журнал сбоев</string>\n    <string name=\"crash_log_share_button\">Отправить</string>\n    <string name=\"crash_log_clear\">Очистить</string>\n    <string name=\"crash_log_subject\">Журнал сбоев Oilnova</string>\n    <string name=\"crash_log_share_failed\">Не удалось отправить журнал сбоев: %1$s</string>\n    <string name=\"about_license_text\">Kilonova — свободное программное обеспечение, выпущенное под лицензией GNU Affero General Public License v3.0. Вы можете распространять и изменять его на условиях этой лицензии; оно поставляется без каких-либо гарантий. Полный текст находится в файле LICENSE в репозитории с исходным кодом.</string>\n    <string name=\"section_home_subtitle\">Сетка, значки, подписи и страницы</string>\n"
+    "old": "<string name=\"about_device_details\">Kilonova %1$s, Android %2$s (API %3$d), %4$s</string>",
+    "new": "<string name=\"about_device_details\">Oilnova %1$s, Android %2$s (API %3$d), %4$s</string>"
   },
   {
     "path": "app/src/main/res/values-ru/strings.xml",
-    "old": "    <string name=\"action_open_feed\">Страница ленты</string>\n    <string name=\"action_voice_search\">Голосовой поиск</string>\n    <string name=\"action_private_space\">Частное пространство</string>\n    <string name=\"settings_launcher_label\">Kilonova: настройки</string>\n    <string name=\"lock_method\">Способ блокировки экрана</string>\n    <string name=\"lock_method_accessibility\">Служба специальных возможностей</string>\n    <string name=\"lock_method_device_admin\">Администратор устройства</string>\n",
-    "new": "    <string name=\"action_open_feed\">Страница ленты</string>\n    <string name=\"action_voice_search\">Голосовой поиск</string>\n    <string name=\"action_private_space\">Частное пространство</string>\n    <string name=\"settings_launcher_label\">Настройки Oilnova</string>\n    <string name=\"lock_method\">Способ блокировки экрана</string>\n    <string name=\"lock_method_accessibility\">Служба специальных возможностей</string>\n    <string name=\"lock_method_device_admin\">Администратор устройства</string>\n"
+    "old": "<string name=\"crash_log_subject\">Журнал сбоев Kilonova</string>",
+    "new": "<string name=\"crash_log_subject\">Журнал сбоев Oilnova</string>"
+  },
+  {
+    "path": "app/src/main/res/values-ru/strings.xml",
+    "old": "<string name=\"settings_launcher_label\">Kilonova: настройки</string>",
+    "new": "<string name=\"settings_launcher_label\">Oilnova: настройки</string>"
+  },
+  {
+    "path": "app/src/main/res/values-ru/strings.xml",
+    "old": "<string name=\"lock_admin_explanation\">Позволяет Kilonova блокировать экран. Она никогда не стирает данные и не управляет паролями.</string>",
+    "new": "<string name=\"lock_admin_explanation\">Позволяет Oilnova блокировать экран. Она никогда не стирает данные и не управляет паролями.</string>"
+  },
+  {
+    "path": "app/src/main/res/values-ru/strings.xml",
+    "old": "<string name=\"onboarding_privacy_line\">Kilonova не собирает данных. Ничего не покидает ваш телефон.</string>",
+    "new": "<string name=\"onboarding_privacy_line\">Oilnova не собирает данных. Ничего не покидает ваш телефон.</string>"
+  },
+  {
+    "path": "app/src/main/res/values-ru/strings.xml",
+    "old": "<string name=\"restart_launcher_q\">Перезапустить Kilonova?</string>",
+    "new": "<string name=\"restart_launcher_q\">Перезапустить Oilnova?</string>"
   },
   {
     "path": "app/src/main/res/values-uk/strings.xml",
-    "old": "    <string name=\"about_whats_new_none\">У цій збірці немає приміток до випуску.</string>\n    <string name=\"about_report_issue\">Повідомити про помилку</string>\n    <string name=\"about_report_issue_summary\">Відкриває нове звернення на GitHub</string>\n    <string name=\"about_device_details\">Kilonova %1$s, Android %2$s (API %3$d), %4$s</string>\n    <string name=\"about_no_browser\">Немає застосунку, що відкриває посилання</string>\n    <string name=\"about_source\">Вихідний код</string>\n    <string name=\"about_privacy\">Політика конфіденційності</string>\n",
-    "new": "    <string name=\"about_whats_new_none\">У цій збірці немає приміток до випуску.</string>\n    <string name=\"about_report_issue\">Повідомити про помилку</string>\n    <string name=\"about_report_issue_summary\">Відкриває нове звернення на GitHub</string>\n    <string name=\"about_device_details\">Oilnova %1$s, Android %2$s (API %3$d), %4$s</string>\n    <string name=\"about_no_browser\">Немає застосунку, що відкриває посилання</string>\n    <string name=\"about_source\">Вихідний код</string>\n    <string name=\"about_privacy\">Політика конфіденційності</string>\n"
+    "old": "<string name=\"action_shortcut_label\">Дія Kilonova</string>",
+    "new": "<string name=\"action_shortcut_label\">Дія Oilnova</string>"
   },
   {
     "path": "app/src/main/res/values-uk/strings.xml",
-    "old": "    <string name=\"crash_log_share\">Надіслати журнал збоїв</string>\n    <string name=\"crash_log_share_button\">Надіслати</string>\n    <string name=\"crash_log_clear\">Очистити</string>\n    <string name=\"crash_log_subject\">Журнал збоїв Kilonova</string>\n    <string name=\"crash_log_share_failed\">Не вдалося надіслати журнал збоїв: %1$s</string>\n    <string name=\"about_license_text\">Kilonova — вільне програмне забезпечення, випущене за ліцензією GNU Affero General Public License v3.0. Ви можете поширювати й змінювати його на умовах цієї ліцензії; воно постачається без жодних гарантій. Повний текст міститься у файлі LICENSE в репозиторії з вихідним кодом.</string>\n    <string name=\"section_home_subtitle\">Сітка, іконки, підписи та сторінки</string>\n",
-    "new": "    <string name=\"crash_log_share\">Надіслати журнал збоїв</string>\n    <string name=\"crash_log_share_button\">Надіслати</string>\n    <string name=\"crash_log_clear\">Очистити</string>\n    <string name=\"crash_log_subject\">Журнал збоїв Oilnova</string>\n    <string name=\"crash_log_share_failed\">Не вдалося надіслати журнал збоїв: %1$s</string>\n    <string name=\"about_license_text\">Kilonova — вільне програмне забезпечення, випущене за ліцензією GNU Affero General Public License v3.0. Ви можете поширювати й змінювати його на умовах цієї ліцензії; воно постачається без жодних гарантій. Повний текст міститься у файлі LICENSE в репозиторії з вихідним кодом.</string>\n    <string name=\"section_home_subtitle\">Сітка, іконки, підписи та сторінки</string>\n"
+    "old": "<string name=\"about_device_details\">Kilonova %1$s, Android %2$s (API %3$d), %4$s</string>",
+    "new": "<string name=\"about_device_details\">Oilnova %1$s, Android %2$s (API %3$d), %4$s</string>"
   },
   {
     "path": "app/src/main/res/values-uk/strings.xml",
-    "old": "    <string name=\"action_open_feed\">Сторінка стрічки</string>\n    <string name=\"action_voice_search\">Голосовий пошук</string>\n    <string name=\"action_private_space\">Приватний простір</string>\n    <string name=\"settings_launcher_label\">Kilonova: налаштування</string>\n    <string name=\"lock_method\">Спосіб блокування екрана</string>\n    <string name=\"lock_method_accessibility\">Служба спеціальних можливостей</string>\n    <string name=\"lock_method_device_admin\">Адміністратор пристрою</string>\n",
-    "new": "    <string name=\"action_open_feed\">Сторінка стрічки</string>\n    <string name=\"action_voice_search\">Голосовий пошук</string>\n    <string name=\"action_private_space\">Приватний простір</string>\n    <string name=\"settings_launcher_label\">Налаштування Oilnova</string>\n    <string name=\"lock_method\">Спосіб блокування екрана</string>\n    <string name=\"lock_method_accessibility\">Служба спеціальних можливостей</string>\n    <string name=\"lock_method_device_admin\">Адміністратор пристрою</string>\n"
+    "old": "<string name=\"crash_log_subject\">Журнал збоїв Kilonova</string>",
+    "new": "<string name=\"crash_log_subject\">Журнал збоїв Oilnova</string>"
+  },
+  {
+    "path": "app/src/main/res/values-uk/strings.xml",
+    "old": "<string name=\"settings_launcher_label\">Kilonova: налаштування</string>",
+    "new": "<string name=\"settings_launcher_label\">Oilnova: налаштування</string>"
+  },
+  {
+    "path": "app/src/main/res/values-uk/strings.xml",
+    "old": "<string name=\"lock_admin_explanation\">Дозволяє Kilonova блокувати екран. Вона ніколи не стирає дані й не керує паролями.</string>",
+    "new": "<string name=\"lock_admin_explanation\">Дозволяє Oilnova блокувати екран. Вона ніколи не стирає дані й не керує паролями.</string>"
+  },
+  {
+    "path": "app/src/main/res/values-uk/strings.xml",
+    "old": "<string name=\"onboarding_privacy_line\">Kilonova не збирає даних. Нічого не залишає ваш телефон.</string>",
+    "new": "<string name=\"onboarding_privacy_line\">Oilnova не збирає даних. Нічого не залишає ваш телефон.</string>"
+  },
+  {
+    "path": "app/src/main/res/values-uk/strings.xml",
+    "old": "<string name=\"restart_launcher_q\">Перезапустити Kilonova?</string>",
+    "new": "<string name=\"restart_launcher_q\">Перезапустити Oilnova?</string>"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/fork/about/ForkAbout.kt",
-    "old": "// original's \"What's new\"; \"Source code\" and \"Report an issue\" point at the fork through about_source_url.\nobject ForkAbout {\n\n    const val REPOSITORY = \"https://github.com/bezeza/Kilonova\"\n    const val AUTHOR_GITHUB = \"https://github.com/bezeza\"\n    const val AUTHOR_TELEGRAM = \"https://t.me/Bezeza\"\n    const val ORIGINAL = \"https://github.com/tanujnotes/Supernova\"\n",
-    "new": "// original's \"What's new\"; \"Source code\" and \"Report an issue\" point at the fork through about_source_url.\nobject ForkAbout {\n\n    const val REPOSITORY = \"https://github.com/dodoko-yuria/oilnova\"\n    const val AUTHOR_GITHUB = \"https://github.com/bezeza\"\n    const val AUTHOR_TELEGRAM = \"https://t.me/Bezeza\"\n    const val ORIGINAL = \"https://github.com/tanujnotes/Supernova\"\n"
+    "old": "    const val REPOSITORY = \"https://github.com/bezeza/Kilonova\"",
+    "new": "    const val REPOSITORY = \"https://github.com/dodoko-yuria/oilnova\""
   }
 ]

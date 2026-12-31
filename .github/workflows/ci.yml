@@ -1,0 +1,112 @@
+name: Oilnova CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: oilnova-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UPSTREAM_REF: 873191476f9c690ccc65f9764ae3c98c2910c36c
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          repository: bezeza/Kilonova
+          ref: ${{ env.UPSTREAM_REF }}
+          path: upstream
+          persist-credentials: false
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Validate Oilnova source patches
+        run: python3 scripts/apply.py upstream --version-code 10001 --version-name ci-v0.3.6-fork.1.11 --check
+
+      - name: Apply Oilnova source patches
+        run: python3 scripts/apply.py upstream --version-code 10001 --version-name ci-v0.3.6-fork.1.11
+
+      - name: Accept Android SDK licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      - name: Unit tests, detekt, lint and builds
+        working-directory: upstream
+        run: bash gradlew --no-daemon :app:testDebugUnitTest detekt lintDebug :app:assembleDebug :app:assembleRelease
+
+      - name: Upload reports on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: oilnova-ci-reports
+          if-no-files-found: ignore
+          path: |
+            upstream/**/build/reports/
+            upstream/**/build/test-results/
+
+  ui-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          repository: bezeza/Kilonova
+          ref: ${{ env.UPSTREAM_REF }}
+          path: upstream
+          persist-credentials: false
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Accept Android SDK licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      - name: Apply Oilnova source patches
+        run: python3 scripts/apply.py upstream --version-code 10001 --version-name ci-v0.3.6-fork.1.11
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Instrumented tests
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          working-directory: upstream
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          script: bash gradlew --no-daemon connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.supernovaDisposable=true
+
+      - name: Upload UI test reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: oilnova-ui-test-reports
+          if-no-files-found: ignore
+          path: |
+            upstream/**/build/reports/androidTests/
+            upstream/**/build/outputs/androidTest-results/

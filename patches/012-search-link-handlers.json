@@ -21,8 +21,8 @@
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/ui/SearchController.kt",
-    "old": "import kotlinx.coroutines.CoroutineScope\nimport kotlinx.coroutines.launch\n\n// Owns the global search overlay: ViewStub-lazy inflation, the orchestrator\n// and its providers, the results adapter, and IME choreography. Launch paths\n// route back through LauncherActivity so reveal animations and launch counts\n// apply exactly as they do everywhere else.\nclass SearchController(\n    private val binding: ActivityLauncherBinding,\n    private val viewModel: LauncherViewModel,\n",
-    "new": "import kotlinx.coroutines.CoroutineScope\nimport kotlinx.coroutines.launch\n\nprivate fun openSearchLink(\n    context: android.content.Context,\n    url: String,\n    handler: com.supernova.launcher.search.LinkHandler?,\n    openUri: (String, String?) -> Boolean\n): Boolean {\n    val uri = android.net.Uri.parse(url).normalizeScheme()\n    if (handler == null) return openUri(uri.toString(), null)\n    val intent = Intent(Intent.ACTION_VIEW, uri)\n        .addCategory(Intent.CATEGORY_BROWSABLE)\n        .setClassName(handler.packageName, handler.className)\n    val opened = runCatching { context.startActivity(intent) }.isSuccess\n    if (!opened) Toast.makeText(context, R.string.launch_failed, Toast.LENGTH_SHORT).show()\n    return opened\n}\n\n// Owns the global search overlay: ViewStub-lazy inflation, the orchestrator\n// and its providers, the results adapter, and IME choreography. Launch paths\n// route back through LauncherActivity so reveal animations and launch counts\n// apply exactly as they do everywhere else.\n@Suppress(\"LargeClass\")\nclass SearchController(\n    private val binding: ActivityLauncherBinding,\n    private val viewModel: LauncherViewModel,\n"
+    "old": "// Owns the global search overlay: ViewStub-lazy inflation, the orchestrator\n// and its providers, the results adapter, and IME choreography. Launch paths\n// route back through LauncherActivity so reveal animations and launch counts\n// apply exactly as they do everywhere else.\nclass SearchController(\n    private val binding: ActivityLauncherBinding,\n    private val viewModel: LauncherViewModel,\n",
+    "new": "private fun openSearchLink(\n    context: android.content.Context,\n    url: String,\n    handler: com.supernova.launcher.search.LinkHandler?,\n    openUri: (String, String?) -> Boolean\n): Boolean {\n    val uri = android.net.Uri.parse(url).normalizeScheme()\n    if (handler == null) return openUri(uri.toString(), null)\n    val intent = Intent(Intent.ACTION_VIEW, uri)\n        .addCategory(Intent.CATEGORY_BROWSABLE)\n        .setClassName(handler.packageName, handler.className)\n    val opened = runCatching { context.startActivity(intent) }.isSuccess\n    if (!opened) Toast.makeText(context, R.string.launch_failed, Toast.LENGTH_SHORT).show()\n    return opened\n}\n\n// Owns the global search overlay: ViewStub-lazy inflation, the orchestrator\n// and its providers, the results adapter, and IME choreography. Launch paths\n// route back through LauncherActivity so reveal animations and launch counts\n// apply exactly as they do everywhere else.\n@Suppress(\"LargeClass\")\nclass SearchController(\n    private val binding: ActivityLauncherBinding,\n    private val viewModel: LauncherViewModel,\n"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/ui/SearchController.kt",
@@ -46,8 +46,8 @@
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/ui/SearchResultsAdapter.kt",
-    "old": "        // long-press forgets it, the header's Clear forgets them all.\n        val onRecent: (String) -> Unit = {},\n        val onRemoveRecent: (String) -> Unit = {},\n        val onClearRecents: () -> Unit = {}\n    )\n\n    // The best match, shown as a card with the app's own shortcuts.\n",
-    "new": "        // long-press forgets it, the header's Clear forgets them all.\n        val onRecent: (String) -> Unit = {},\n        val onRemoveRecent: (String) -> Unit = {},\n        val onClearRecents: () -> Unit = {},\n        val onLink: (String, com.supernova.launcher.search.LinkHandler?) -> Unit = { _, _ -> }\n    )\n\n    // The best match, shown as a card with the app's own shortcuts.\n"
+    "old": "        // long-press forgets it, the header's Clear forgets them all.\n        val onRecent: (String) -> Unit = {},\n        val onRemoveRecent: (String) -> Unit = {},\n        val onClearRecents: () -> Unit = {}\n    ) {\n",
+    "new": "        // long-press forgets it, the header's Clear forgets them all.\n        val onRecent: (String) -> Unit = {},\n        val onRemoveRecent: (String) -> Unit = {},\n        val onClearRecents: () -> Unit = {},\n        val onLink: (String, com.supernova.launcher.search.LinkHandler?) -> Unit = { _, _ -> }\n    ) {\n"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/ui/SearchResultsAdapter.kt",
@@ -71,13 +71,13 @@
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/ui/SearchResultsAdapter.kt",
-    "old": "    private fun gridSideDp(): Int = maxOf(GRID_SIDE_DP, prefs?.drawerPaddingH ?: 0)\n\n    private companion object {\n        const val GRID_SIDE_DP = 8\n        const val ACTION_TAG = \"contact-action\"\n        const val TYPE_ROW = 0\n",
-    "new": "    private fun gridSideDp(): Int = maxOf(GRID_SIDE_DP, prefs?.drawerPaddingH ?: 0)\n\n    private companion object {\n        const val LINK_BUTTON_DP = 48\n        const val LINK_PADDING_DP = 8\n        const val LINK_STRIP_FRACTION = 0.42f\n        const val GRID_SIDE_DP = 8\n        const val ACTION_TAG = \"contact-action\"\n        const val TYPE_ROW = 0\n"
+    "old": "    private fun gridSideDp(): Int = prefs?.drawerPaddingH ?: 0\n\n    private companion object {\n        const val ACTION_TAG = \"contact-action\"\n        const val TYPE_ROW = 0\n",
+    "new": "    private fun gridSideDp(): Int = prefs?.drawerPaddingH ?: 0\n\n    private companion object {\n        const val LINK_BUTTON_DP = 48\n        const val LINK_PADDING_DP = 8\n        const val LINK_STRIP_FRACTION = 0.42f\n        const val ACTION_TAG = \"contact-action\"\n        const val TYPE_ROW = 0\n"
   },
   {
     "path": "app/src/main/res/values/strings.xml",
-    "old": "    <string name=\"oilnova_adaptive_content_scale\">Adaptive icon content scale</string>\n    <string name=\"oilnova_hide_settings_tabs\">Hide bottom settings tabs</string>\n    <string name=\"oilnova_hide_settings_tabs_summary\">Remove the Settings and Style tab bar. Style remains available in the settings list.</string>\n</resources>\n",
-    "new": "    <string name=\"oilnova_adaptive_content_scale\">Adaptive icon content scale</string>\n    <string name=\"oilnova_hide_settings_tabs\">Hide bottom settings tabs</string>\n    <string name=\"oilnova_hide_settings_tabs_summary\">Remove the Settings and Style tab bar. Style remains available in the settings list.</string>\n    <string name=\"oilnova_open_link_with\">Open link with %1$s</string>\n</resources>\n"
+    "old": "    <string name=\"oilnova_adaptive_content_scale\">Adaptive icon content scale</string>\n    <string name=\"oilnova_hide_settings_tabs\">Hide bottom settings tabs</string>\n    <string name=\"oilnova_hide_settings_tabs_summary\">Remove the Settings and Style tab bar. Style remains available in the settings list.</string>",
+    "new": "    <string name=\"oilnova_adaptive_content_scale\">Adaptive icon content scale</string>\n    <string name=\"oilnova_hide_settings_tabs\">Hide bottom settings tabs</string>\n    <string name=\"oilnova_hide_settings_tabs_summary\">Remove the Settings and Style tab bar. Style remains available in the settings list.</string>\n    <string name=\"oilnova_open_link_with\">Open link with %1$s</string>"
   },
   {
     "path": "app/src/test/java/com/supernova/launcher/search/WebSearchProviderTest.kt",
@@ -86,7 +86,7 @@
   },
   {
     "path": "app/src/main/res/values-ru/strings.xml",
-    "old": "    <string name=\"oilnova_adaptive_content_scale\">Масштаб содержимого иконок</string>\n    <string name=\"oilnova_hide_settings_tabs\">Скрыть нижнюю панель настроек</string>\n    <string name=\"oilnova_hide_settings_tabs_summary\">Скрывает вкладки «Настройки» и «Стиль». Стиль остаётся доступен из списка настроек.</string>\n</resources>\n",
-    "new": "    <string name=\"oilnova_adaptive_content_scale\">Масштаб содержимого иконок</string>\n    <string name=\"oilnova_hide_settings_tabs\">Скрыть нижнюю панель настроек</string>\n    <string name=\"oilnova_hide_settings_tabs_summary\">Скрывает вкладки «Настройки» и «Стиль». Стиль остаётся доступен из списка настроек.</string>\n    <string name=\"oilnova_open_link_with\">Открыть ссылку через %1$s</string>\n</resources>\n"
+    "old": "    <string name=\"oilnova_adaptive_content_scale\">Масштаб содержимого иконок</string>\n    <string name=\"oilnova_hide_settings_tabs\">Скрыть нижнюю панель настроек</string>\n    <string name=\"oilnova_hide_settings_tabs_summary\">Скрывает вкладки «Настройки» и «Стиль». Стиль остаётся доступен из списка настроек.</string>",
+    "new": "    <string name=\"oilnova_adaptive_content_scale\">Масштаб содержимого иконок</string>\n    <string name=\"oilnova_hide_settings_tabs\">Скрыть нижнюю панель настроек</string>\n    <string name=\"oilnova_hide_settings_tabs_summary\">Скрывает вкладки «Настройки» и «Стиль». Стиль остаётся доступен из списка настроек.</string>\n    <string name=\"oilnova_open_link_with\">Открыть ссылку через %1$s</string>"
   }
 ]
