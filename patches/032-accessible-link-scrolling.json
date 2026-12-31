@@ -1,0 +1,27 @@
+[
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/FadingTextView.kt",
+    "old": "import android.util.AttributeSet\n",
+    "new": "import android.util.AttributeSet\nimport android.view.MotionEvent\nimport android.view.View\nimport android.view.ViewConfiguration\n"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/FadingTextView.kt",
+    "old": "    override fun setEllipsize(where: TextUtils.TruncateAt?) {",
+    "new": "    // Enabled only for link rows. The row remains the accessibility click target.\n    var linkScrollTarget: View? = null\n    private var linkTouchStart = 0f\n    private var linkInitialScroll = 0\n    private var linkTouchSlop = 0\n    private var linkMoved = false\n\n    override fun onTouchEvent(event: MotionEvent): Boolean {\n        if (linkScrollTarget == null) return super.onTouchEvent(event)\n        when (event.actionMasked) {\n            MotionEvent.ACTION_DOWN -> {\n                linkTouchStart = event.x\n                linkInitialScroll = scrollX\n                linkTouchSlop = ViewConfiguration.get(context).scaledTouchSlop\n                linkMoved = false\n            }\n            MotionEvent.ACTION_MOVE -> {\n                val delta = linkTouchStart - event.x\n                if (kotlin.math.abs(delta) > linkTouchSlop) linkMoved = true\n                if (linkMoved) {\n                    val room = width - compoundPaddingLeft - compoundPaddingRight\n                    val maxScroll = (paint.measureText(text.toString()).toInt() - room).coerceAtLeast(0)\n                    scrollTo((linkInitialScroll + delta.toInt()).coerceIn(0, maxScroll), 0)\n                    parent?.requestDisallowInterceptTouchEvent(true)\n                }\n            }\n            MotionEvent.ACTION_UP -> {\n                parent?.requestDisallowInterceptTouchEvent(false)\n                if (!linkMoved) performClick()\n            }\n            MotionEvent.ACTION_CANCEL -> parent?.requestDisallowInterceptTouchEvent(false)\n            else -> return super.onTouchEvent(event)\n        }\n        return true\n    }\n\n    override fun performClick(): Boolean {\n        val handled = super.performClick()\n        return linkScrollTarget?.performClick() ?: handled\n    }\n\n    override fun setEllipsize(where: TextUtils.TruncateAt?) {"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/SearchResultsAdapter.kt",
+    "old": "            binding.resultLabel.setOnTouchListener(null)",
+    "new": "            binding.resultLabel.linkScrollTarget = null"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/SearchResultsAdapter.kt",
+    "old": "            enableLinkTextScrolling(binding.resultLabel, binding.root)",
+    "new": "            binding.resultLabel.linkScrollTarget = binding.root"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/SearchResultsAdapter.kt",
+    "old": "private fun enableLinkTextScrolling(label: android.widget.TextView, root: View) {\n    var startX = 0f\n    var initialScroll = 0\n    var moved = false\n    val slop = android.view.ViewConfiguration.get(label.context).scaledTouchSlop\n    label.setOnTouchListener { view, event ->\n        when (event.actionMasked) {\n            android.view.MotionEvent.ACTION_DOWN -> {\n                startX = event.x\n                initialScroll = view.scrollX\n                moved = false\n                true\n            }\n            android.view.MotionEvent.ACTION_MOVE -> {\n                val delta = startX - event.x\n                if (kotlin.math.abs(delta) > slop) moved = true\n                if (moved) {\n                    val room = label.width - label.compoundPaddingLeft - label.compoundPaddingRight\n                    val maxScroll = (label.paint.measureText(label.text.toString()).toInt() - room).coerceAtLeast(0)\n                    view.scrollTo((initialScroll + delta.toInt()).coerceIn(0, maxScroll), 0)\n                    view.parent?.requestDisallowInterceptTouchEvent(true)\n                }\n                true\n            }\n            android.view.MotionEvent.ACTION_UP -> {\n                view.parent?.requestDisallowInterceptTouchEvent(false)\n                if (!moved) root.performClick()\n                true\n            }\n            android.view.MotionEvent.ACTION_CANCEL -> {\n                view.parent?.requestDisallowInterceptTouchEvent(false)\n                true\n            }\n            else -> false\n        }\n    }\n}\n\n",
+    "new": ""
+  }
+]
