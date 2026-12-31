@@ -1,0 +1,67 @@
+[
+  {
+    "path": "app/src/main/res/values-de/strings.xml",
+    "old": "    <string name=\"needs_phone_animations\">Animationen sind in den Einstellungen deines Geräts deaktiviert</string>\n",
+    "new": ""
+  },
+  {
+    "path": "app/src/main/res/values-el/strings.xml",
+    "old": "    <string name=\"needs_phone_animations\">Οι κινήσεις είναι ανενεργές στις ρυθμίσεις του τηλεφώνου σας</string>\n",
+    "new": ""
+  },
+  {
+    "path": "app/src/main/res/values-es/strings.xml",
+    "old": "    <string name=\"needs_phone_animations\">Las animaciones están desactivadas en los ajustes del teléfono</string>\n",
+    "new": ""
+  },
+  {
+    "path": "app/src/main/res/values-fr/strings.xml",
+    "old": "    <string name=\"needs_phone_animations\">Les animations sont désactivées dans les paramètres du téléphone</string>\n",
+    "new": ""
+  },
+  {
+    "path": "app/src/main/res/values-it/strings.xml",
+    "old": "    <string name=\"needs_phone_animations\">Le animazioni sono disattivate nelle impostazioni del telefono</string>\n",
+    "new": ""
+  },
+  {
+    "path": "app/src/main/res/values-ja/strings.xml",
+    "old": "    <string name=\"needs_phone_animations\">端末の設定でアニメーションがオフになっています</string>\n",
+    "new": ""
+  },
+  {
+    "path": "app/src/main/res/values-pl/strings.xml",
+    "old": "    <string name=\"needs_phone_animations\">Animacje są wyłączone w ustawieniach telefonu</string>\n",
+    "new": ""
+  },
+  {
+    "path": "app/src/main/res/values-pt-rBR/strings.xml",
+    "old": "    <string name=\"needs_phone_animations\">As animações estão desativadas nas configurações do celular</string>\n",
+    "new": ""
+  },
+  {
+    "path": "app/src/main/res/values-ru/strings.xml",
+    "old": "    <string name=\"needs_phone_animations\">Анимации отключены в настройках телефона</string>\n",
+    "new": ""
+  },
+  {
+    "path": "app/src/main/res/values-tr/strings.xml",
+    "old": "    <string name=\"needs_phone_animations\">Telefonunuzun ayarlarında animasyonlar kapalı</string>\n",
+    "new": ""
+  },
+  {
+    "path": "app/src/main/res/values-uk/strings.xml",
+    "old": "    <string name=\"needs_phone_animations\">Анімації вимкнено в налаштуваннях телефона</string>\n",
+    "new": ""
+  },
+  {
+    "path": "app/src/main/res/values-zh-rCN/strings.xml",
+    "old": "    <string name=\"needs_phone_animations\">手机设置中已关闭动画</string>\n",
+    "new": ""
+  },
+  {
+    "path": "app/src/main/res/values/strings.xml",
+    "old": "    <string name=\"needs_phone_animations\">Animations are off in your phone\\'s settings</string>\n",
+    "new": ""
+  }
+]
