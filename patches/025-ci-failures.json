@@ -1,0 +1,72 @@
+[
+  {
+    "path": "app/src/main/java/com/supernova/launcher/data/Models.kt",
+    "old": "@Serializable\ndata class LauncherPrefs(",
+    "new": "// Keep OilNova settings together so LauncherPrefs stays within the JVM constructor limit.\n@Serializable\ndata class OilnovaPrefs(\n    val drawerEdgeFade: Boolean = false,\n    val adaptiveContentScale: Int = 100,\n    val minimalAnimations: Boolean = false,\n    val labsHideSettingsTabs: Boolean = false,\n    // Retains the old key; the Labs page no longer reads it.\n    val labsEnabled: Boolean = false\n)\n\n@Serializable\ndata class LauncherPrefs("
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/data/Models.kt",
+    "old": "    val drawerTransition: DrawerTransition = DrawerTransition.SLIDE_UP,\n    val drawerEdgeFade: Boolean = false,\n    // Where the group tab bar renders: TOP/BOTTOM/NONE (DrawerTabBar names).",
+    "new": "    val drawerTransition: DrawerTransition = DrawerTransition.SLIDE_UP,\n    // Where the group tab bar renders: TOP/BOTTOM/NONE (DrawerTabBar names)."
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/data/Models.kt",
+    "old": "    val iconNormalization: Boolean = true,\n    val adaptiveContentScale: Int = 100,\n    // On by default. The shadow falls outside the icon, which keeps",
+    "new": "    val iconNormalization: Boolean = true,\n    // On by default. The shadow falls outside the icon, which keeps"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/data/Models.kt",
+    "old": "    val animationSpeed: AnimationSpeed = AnimationSpeed.RELAXED,\n    val minimalAnimations: Boolean = false,\n    // App-launch transition style",
+    "new": "    val animationSpeed: AnimationSpeed = AnimationSpeed.RELAXED,\n    // App-launch transition style"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/data/Models.kt",
+    "old": "    // Labs used to be hidden until volume down was held on the settings\n    // root; it is always listed since 2026-11-11 and this is no longer read.\n    // Kept so the key 0.1.8 stored stays a known setting (PrefRegistryTest).\n    val labsEnabled: Boolean = false,\n",
+    "new": ""
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/data/Models.kt",
+    "old": "    val labsShowComponent: Boolean = false,\n    val labsHideSettingsTabs: Boolean = false,\n    // Export PNG",
+    "new": "    val labsShowComponent: Boolean = false,\n    // Export PNG"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/data/Models.kt",
+    "old": "    val labsBigGrid: Boolean = false\n)\n\nobject BadgeLimits {",
+    "new": "    val labsBigGrid: Boolean = false,\n    val oilnovaPrefs: OilnovaPrefs = OilnovaPrefs()\n) {\n    val drawerEdgeFade: Boolean get() = oilnovaPrefs.drawerEdgeFade\n    val adaptiveContentScale: Int get() = oilnovaPrefs.adaptiveContentScale\n    val minimalAnimations: Boolean get() = oilnovaPrefs.minimalAnimations\n    val labsHideSettingsTabs: Boolean get() = oilnovaPrefs.labsHideSettingsTabs\n    val labsEnabled: Boolean get() = oilnovaPrefs.labsEnabled\n}\n\nobject BadgeLimits {"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/data/Pref.kt",
+    "old": "    private class Reader(private val values: Preferences) : AbstractDecoder() {\n        override val serializersModule: SerializersModule = EmptySerializersModule()\n        private var index = -1\n        private var current: Any? = null\n\n        // Only the fields the store holds: the rest keep their defaults.\n        override fun decodeElementIndex(descriptor: SerialDescriptor): Int {\n            while (++index < descriptor.elementsCount) {\n                current = Pref.forField(descriptor.getElementName(index))?.stored(values) ?: continue\n                return index\n            }\n            return CompositeDecoder.DECODE_DONE\n        }\n\n        override fun decodeValue(): Any = checkNotNull(current)\n\n        // A set of strings is held by the store as it is. An enum is held\n        // as its name, which its own serializer reads back through\n        // decodeString.\n        @Suppress(\"UNCHECKED_CAST\")\n        override fun <T> decodeSerializableValue(deserializer: DeserializationStrategy<T>): T {\n            val value = decodeValue()\n            return if (value is Set<*>) value as T else deserializer.deserialize(this)\n        }\n    }",
+    "new": "    private class Reader(private val values: Preferences) : AbstractDecoder() {\n        override val serializersModule: SerializersModule = EmptySerializersModule()\n        private var index = -1\n        private var current: Any? = null\n\n        override fun beginStructure(descriptor: SerialDescriptor) = Reader(values)\n\n        // Only fields held in the store are decoded; missing values keep their defaults.\n        override fun decodeElementIndex(descriptor: SerialDescriptor): Int {\n            while (++index < descriptor.elementsCount) {\n                val field = descriptor.getElementName(index)\n                if (field == \"oilnovaPrefs\" &&\n                    descriptor.serialName == LauncherPrefs.serializer().descriptor.serialName\n                ) {\n                    current = null\n                    return index\n                }\n                current = Pref.forField(field)?.stored(values) ?: continue\n                return index\n            }\n            return CompositeDecoder.DECODE_DONE\n        }\n\n        override fun decodeValue(): Any = checkNotNull(current)\n\n        // The grouped settings still map to their original individual store keys.\n        @Suppress(\"UNCHECKED_CAST\")\n        override fun <T> decodeSerializableValue(deserializer: DeserializationStrategy<T>): T {\n            if (deserializer.descriptor.serialName == OilnovaPrefs.serializer().descriptor.serialName) {\n                return deserializer.deserialize(Reader(values))\n            }\n            val value = decodeValue()\n            return if (value is Set<*>) value as T else deserializer.deserialize(this)\n        }\n    }\n\n"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/data/Pref.kt",
+    "old": "    private class Writer(private val target: MutablePreferences) : AbstractEncoder() {\n        override val serializersModule: SerializersModule = EmptySerializersModule()\n        private var spec: PrefSpec<*>? = null\n\n        // A field at its default is written too: a restore or a reset has\n        // to replace whatever the store held.\n        override fun shouldEncodeElementDefault(descriptor: SerialDescriptor, index: Int): Boolean = true\n\n        override fun encodeElement(descriptor: SerialDescriptor, index: Int): Boolean {\n            spec = checkNotNull(Pref.forField(descriptor.getElementName(index))) {\n                \"LauncherPrefs.${descriptor.getElementName(index)} has no line in Pref\"\n            }\n            return true\n        }\n\n        override fun encodeValue(value: Any) {\n            checkNotNull(spec).store(target, value)\n        }\n\n        // As read: a set goes in whole, an enum through its serializer,\n        // which hands its name to encodeString.\n        override fun <T> encodeSerializableValue(serializer: SerializationStrategy<T>, value: T) {\n            if (value is Set<*>) encodeValue(value) else serializer.serialize(this, value)\n        }\n    }",
+    "new": "    private class Writer(private val target: MutablePreferences) : AbstractEncoder() {\n        override val serializersModule: SerializersModule = EmptySerializersModule()\n        private var spec: PrefSpec<*>? = null\n\n        override fun beginStructure(descriptor: SerialDescriptor) = Writer(target)\n\n        // A field at its default is written too: a restore or a reset has\n        // to replace whatever the store held.\n        override fun shouldEncodeElementDefault(descriptor: SerialDescriptor, index: Int): Boolean = true\n\n        override fun encodeElement(descriptor: SerialDescriptor, index: Int): Boolean {\n            val field = descriptor.getElementName(index)\n            if (field == \"oilnovaPrefs\" &&\n                    descriptor.serialName == LauncherPrefs.serializer().descriptor.serialName\n                ) {\n                spec = null\n                return true\n            }\n            spec = checkNotNull(Pref.forField(field)) {\n                \"LauncherPrefs.$field has no line in Pref\"\n            }\n            return true\n        }\n\n        override fun encodeValue(value: Any) {\n            checkNotNull(spec).store(target, value)\n        }\n\n        // As read: a set goes in whole, an enum through its serializer,\n        // which hands its name to encodeString.\n        override fun <T> encodeSerializableValue(serializer: SerializationStrategy<T>, value: T) {\n            if (value is Set<*>) encodeValue(value) else serializer.serialize(this, value)\n        }\n    }"
+  },
+  {
+    "path": "app/src/test/java/com/supernova/launcher/data/PrefRegistryTest.kt",
+    "old": "    private val fields: List<String> =\n        LauncherPrefs.serializer().descriptor.let { d -> (0 until d.elementsCount).map(d::getElementName) }\n",
+    "new": "    private val fields: List<String> = LauncherPrefs.serializer().descriptor.let { descriptor ->\n        buildList {\n            for (index in 0 until descriptor.elementsCount) {\n                val name = descriptor.getElementName(index)\n                if (name == \"oilnovaPrefs\") {\n                    val nested = descriptor.getElementDescriptor(index)\n                    addAll((0 until nested.elementsCount).map(nested::getElementName))\n                } else {\n                    add(name)\n                }\n            }\n        }\n    }\n"
+  },
+  {
+    "path": "app/src/test/java/com/supernova/launcher/data/PrefRegistryTest.kt",
+    "old": "        val encoded = json.encodeToString(LauncherPrefs.serializer(), LauncherPrefs(drawerSort = DrawerSort.MOST_USED))\n        assertTrue(encoded, \"\\\"drawerSort\\\":\\\"MOST_USED\\\"\" in encoded)\n",
+    "new": "        val prefs = LauncherPrefs(\n            drawerSort = DrawerSort.MOST_USED,\n            oilnovaPrefs = OilnovaPrefs(\n                drawerEdgeFade = true,\n                adaptiveContentScale = 110,\n                minimalAnimations = true,\n                labsHideSettingsTabs = true\n            )\n        )\n        val encoded = json.encodeToString(LauncherPrefs.serializer(), prefs)\n        assertEquals(prefs, json.decodeFromString(LauncherPrefs.serializer(), encoded))\n        assertTrue(encoded, \"\\\"drawerSort\\\":\\\"MOST_USED\\\"\" in encoded)\n"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/search/SearchOrchestrator.kt",
+    "old": "    fun search(\n        query: String,",
+    "new": "    @Suppress(\"LongMethod\", \"CyclomaticComplexMethod\") // Keep query cancellation and delivery ordering together.\n    fun search(\n        query: String,"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/search/SearchOrchestrator.kt",
+    "old": "                    withContext(mainDispatcher) {\n                        if (generation == startedGeneration && (\n                                batch.any { it.second.isNotEmpty() } ||\n                                    batch.any { (index, value) ->\n                                        active[index].id == ShortcutSearchProvider.ID && value != retained\n                                    }\n                            )\n                        ) {\n                            results.putAll(batch)\n                            batch.firstOrNull { (index, _) -> active[index].id == ShortcutSearchProvider.ID }\n                                ?.second?.let { shortcuts = it.filterIsInstance<SearchResult.Shortcut>() }\n                            onResults(sectioned(immediate + active.indices.flatMap { results[it].orEmpty() }))\n                        }\n                    }\n",
+    "new": "                    withContext(mainDispatcher) {\n                        if (generation == startedGeneration) {\n                            results.putAll(batch)\n                            val async = active.indices.flatMap { results[it].orEmpty() }\n                            if (onPreview != null || async != retained) {\n                                batch.firstOrNull { (index, _) -> active[index].id == ShortcutSearchProvider.ID }\n                                    ?.second?.let { shortcuts = it.filterIsInstance<SearchResult.Shortcut>() }\n                                onResults(sectioned(immediate + async))\n                            }\n                        }\n                    }\n"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/UndoBar.kt",
+    "old": "    fun show(\n        host: View, text: CharSequence, duration: Int, entry: Entry, animate: Boolean = true,",
+    "new": "    @Suppress(\"LongParameterList\") // Keep Snackbar setup at the call site.\n    fun show(\n        host: View, text: CharSequence, duration: Int, entry: Entry, animate: Boolean = true,"
+  }
+]
