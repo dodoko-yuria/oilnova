@@ -1,0 +1,12 @@
+[
+  {
+    "path": "app/src/main/java/com/supernova/launcher/search/SearchProvider.kt",
+    "old": "package com.supernova.launcher.search\n\n",
+    "new": "package com.supernova.launcher.search\n\nimport androidx.core.net.toUri\n\n"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/search/SearchProvider.kt",
+    "old": "android.net.Uri.parse(url).normalizeScheme()",
+    "new": "url.toUri().normalizeScheme()"
+  }
+]
