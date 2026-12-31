@@ -1,0 +1,27 @@
+[
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/SearchController.kt",
+    "old": "import androidx.core.view.ViewCompat\n",
+    "new": "import androidx.core.net.toUri\nimport androidx.core.view.ViewCompat\n"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/SearchController.kt",
+    "old": "    val uri = android.net.Uri.parse(url).normalizeScheme()",
+    "new": "    val uri = url.toUri().normalizeScheme()"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/SearchController.kt",
+    "old": "            if (onOpenUri(android.net.Uri.parse(url).normalizeScheme().toString(), null)) surface.dismiss()",
+    "new": "            if (onOpenUri(url.toUri().normalizeScheme().toString(), null)) surface.dismiss()"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/SearchController.kt",
+    "old": "                    Intent(Intent.ACTION_DIAL, android.net.Uri.parse(\"tel:$number\"))",
+    "new": "                    Intent(Intent.ACTION_DIAL, \"tel:$number\".toUri())"
+  },
+  {
+    "path": "app/src/main/java/com/supernova/launcher/ui/SearchController.kt",
+    "old": "                    Intent(Intent.ACTION_SENDTO, android.net.Uri.parse(\"smsto:$number\"))",
+    "new": "                    Intent(Intent.ACTION_SENDTO, \"smsto:$number\".toUri())"
+  }
+]
