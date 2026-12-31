@@ -77,6 +77,6 @@
   {
     "path": "app/src/main/java/com/supernova/launcher/SettingsActivity.kt",
     "old": "    // Last in the App card, under Labs (#293): a launcher is hard to\n    // restart from outside, so the root list offers it directly.\n    private fun restartLink(): SettingItem.SectionLink =",
-    "new": "    private fun styleLink(): SettingItem.SectionLink =\n        SettingItem.SectionLink(\n            R.string.style_tab,\n            icon = R.drawable.ic_tab_style,\n            subtitle = { getString(R.string.section_style_subtitle) },\n            onClick = { selectTab(Tab.STYLE) }\n        )\n\n    // Last in the App card, under Labs (#293): a launcher is hard to\n    // restart from outside, so the root list offers it directly.\n    private fun restartLink(): SettingItem.SectionLink ="
+    "new": "    private fun styleLink(): SettingItem.SectionLink =\n        SettingItem.SectionLink(\n            R.string.style_tab,\n            icon = R.drawable.ic_tab_style,\n            onClick = { selectTab(Tab.STYLE) }\n        )\n\n    // Last in the App card, under Labs (#293): a launcher is hard to\n    // restart from outside, so the root list offers it directly.\n    private fun restartLink(): SettingItem.SectionLink ="
   }
 ]

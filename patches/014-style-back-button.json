@@ -17,8 +17,8 @@
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/SettingsActivity.kt",
-    "old": "            subtitle = { getString(R.string.section_style_subtitle) },\n            onClick = { selectTab(Tab.STYLE) }\n",
-    "new": "            subtitle = { getString(R.string.section_style_subtitle) },\n            onClick = { selectTab(Tab.STYLE) }\n",
+    "old": "            icon = R.drawable.ic_tab_style,\n            onClick = { selectTab(Tab.STYLE) }\n",
+    "new": "            icon = R.drawable.ic_tab_style,\n            onClick = { selectTab(Tab.STYLE) }\n",
     "check_only": true
   },
   {
@@ -29,7 +29,7 @@
   {
     "path": "app/src/main/java/com/supernova/launcher/SettingsActivity.kt",
     "old": "    private fun applyHeader(section: SettingsSection?) {\n        val root = section == null\n        val prefs = viewModel.state.value.prefs\n        tabSwipe.enabled = root && !searchActive && !prefs.labsHideSettingsTabs\n        applySettingsTabs(prefs)\n        binding.rootSearch.isVisible = root\n        binding.settingsToolbar.isVisible = !root\n",
-    "new": "    private fun applyHeader(section: SettingsSection?) {\n        val root = section == null\n        val prefs = viewModel.state.value.prefs\n        val styleRoot = root && currentTab == Tab.STYLE\n        binding.rootTitle.isVisible = root && !styleRoot\n        binding.rootTitle.setText(R.string.settings)\n        tabSwipe.enabled = root && !searchActive && !prefs.labsHideSettingsTabs\n        applySettingsTabs(prefs)\n        binding.rootSearch.isVisible = root\n        binding.settingsToolbar.isVisible = !root || styleRoot\n        binding.settingsSearchButton.isVisible = !styleRoot\n        if (styleRoot) binding.settingsTitle.setText(R.string.style_tab)\n"
+    "new": "    private fun applyHeader(section: SettingsSection?) {\n        val root = section == null\n        val prefs = viewModel.state.value.prefs\n        val styleRoot = root && currentTab == Tab.STYLE\n        tabSwipe.enabled = root && !searchActive && !prefs.labsHideSettingsTabs\n        applySettingsTabs(prefs)\n        binding.rootSearch.isVisible = root\n        binding.settingsToolbar.isVisible = !root || styleRoot\n        binding.settingsSearchButton.isVisible = !styleRoot\n        if (styleRoot) binding.settingsTitle.setText(R.string.style_tab)\n"
   },
   {
     "path": "app/src/main/java/com/supernova/launcher/SettingsActivity.kt",
